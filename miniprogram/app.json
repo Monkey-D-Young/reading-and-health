@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/books/books",
+    "pages/book-edit/book-edit",
+    "pages/book-detail/book-detail",
+    "pages/meds/meds",
+    "pages/med-edit/med-edit",
+    "pages/cover-camera/cover-camera"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1769e0",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "唯读书与身体不可辜负",
+    "backgroundColor": "#eef1f6",
+    "backgroundTextStyle": "light"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

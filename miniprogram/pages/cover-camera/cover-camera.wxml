@@ -1,0 +1,10 @@
+<view class="cam-page">
+  <camera class="cam" device-position="back" flash="off" resolution="high" binderror="onCamError" bindinitdone="onCamReady" />
+  <view class="frame-layer">
+    <view class="frame-box"></view>
+  </view>
+  <view class="cam-tip">{{camTip}}</view>
+  <view class="shoot-btn {{shooting || camFailed ? 'disabled' : ''}}" bindtap="shootTap">📸 拍摄并使用</view>
+  <view class="album-link" bindtap="backTap">打不开摄像头？返回用「选照片」</view>
+  <canvas type="2d" id="shotCanvas" class="hide-canvas"></canvas>
+</view>

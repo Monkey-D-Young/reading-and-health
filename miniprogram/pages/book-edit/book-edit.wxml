@@ -1,0 +1,106 @@
+<view class="page-wrap">
+  <view class="card">
+    <view style="font-size: 34rpx; font-weight: 700;">{{isEdit ? '编辑书籍' : '添加书籍'}}</view>
+    <text class="hint" wx:if="{{lookupMsg}}">{{lookupMsg}}</text>
+    <image class="editor-image" wx:if="{{coverSrc}}" src="{{coverSrc}}" mode="aspectFit" binderror="onCoverLoadError" />
+
+    <view class="field">
+      <view class="label-row">
+        <text class="label">ISBN</text>
+        <text class="link-btn" wx:if="{{!isEdit}}" bindtap="lookupTap">{{looking ? '识别中…' : '识别此 ISBN'}}</text>
+      </view>
+      <input class="input" value="{{isbn}}" bindinput="onIsbnInput" maxlength="20" placeholder="13 位 ISBN，可扫码或手动输入" />
+    </view>
+    <view class="field">
+      <view class="label">书名 <text class="required">*</text></view>
+      <input class="input" value="{{title}}" bindinput="onFieldInput" data-field="title" maxlength="80" placeholder="书名" />
+    </view>
+    <view class="field">
+      <view class="label">副标题</view>
+      <input class="input" value="{{subtitle}}" bindinput="onFieldInput" data-field="subtitle" maxlength="80" placeholder="可选" />
+    </view>
+    <view class="row2">
+      <view class="field">
+        <view class="label">作者</view>
+        <input class="input" value="{{author}}" bindinput="onFieldInput" data-field="author" maxlength="60" placeholder="多人用、连接" />
+      </view>
+      <view class="field">
+        <view class="label">译者</view>
+        <input class="input" value="{{translator}}" bindinput="onFieldInput" data-field="translator" maxlength="60" placeholder="可选" />
+      </view>
+    </view>
+    <view class="row2">
+      <view class="field">
+        <view class="label">出版社</view>
+        <input class="input" value="{{publisher}}" bindinput="onFieldInput" data-field="publisher" maxlength="40" />
+      </view>
+      <view class="field">
+        <view class="label">出版日期</view>
+        <input class="input" value="{{pubDate}}" bindinput="onFieldInput" data-field="pubDate" maxlength="10" placeholder="YYYY-MM" />
+      </view>
+    </view>
+    <view class="row2">
+      <view class="field">
+        <view class="label">页数</view>
+        <input class="input" type="number" value="{{pages}}" bindinput="onFieldInput" data-field="pages" placeholder="0" />
+      </view>
+      <view class="field">
+        <view class="label">定价</view>
+        <input class="input" value="{{price}}" bindinput="onFieldInput" data-field="price" maxlength="16" placeholder="如 59.00元" />
+      </view>
+    </view>
+    <view class="row2">
+      <view class="field">
+        <view class="label">装帧</view>
+        <picker range="{{bindingOpts}}" value="{{bindingIndex}}" bindchange="onBindingChange">
+          <view class="input picker-value">{{bindingOpts[bindingIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">分类</view>
+        <picker range="{{cats}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+          <view class="input picker-value">{{cats[categoryIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="row2">
+      <view class="field">
+        <view class="label">存放位置</view>
+        <picker range="{{locs}}" value="{{locationIndex}}" bindchange="onLocationChange">
+          <view class="input picker-value">{{locs[locationIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">阅读状态</view>
+        <picker range="{{statusOpts}}" value="{{statusIndex}}" bindchange="onStatusChange">
+          <view class="input picker-value">{{statusOpts[statusIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">一句话简介</view>
+      <textarea class="textarea" value="{{summary}}" bindinput="onFieldInput" data-field="summary" maxlength="80" placeholder="可选" />
+    </view>
+    <view class="field">
+      <view class="label">我的备注</view>
+      <textarea class="textarea" value="{{notes}}" bindinput="onFieldInput" data-field="notes" maxlength="200" placeholder="可选" />
+    </view>
+    <view class="field">
+      <view class="label-row">
+        <text class="label">封面（拍书封或从相册选，压缩后存本机）</text>
+        <text class="link-btn" wx:if="{{coverSrc}}" bindtap="removeCover">移除</text>
+      </view>
+      <view class="row2" style="margin-top: 12rpx;">
+        <view class="btn ghost" bindtap="cameraTap">📷 拍封面</view>
+        <view class="btn ghost" bindtap="albumTap">🖼 选照片</view>
+      </view>
+    </view>
+    <view class="form-error" wx:if="{{error}}">{{error}}</view>
+    <view class="row2" style="margin-top: 36rpx;">
+      <view class="btn ghost" bindtap="cancelTap">取消</view>
+      <view class="btn book {{saving ? 'disabled' : ''}}" bindtap="saveTap">保存</view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="compressCanvas" class="hide-canvas"></canvas>
+</view>

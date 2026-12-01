@@ -1,0 +1,74 @@
+<view class="page-wrap">
+  <view class="page-tabs">
+    <view class="page-tab {{tab === 'med' ? 'active' : ''}}" data-tab="med" bindtap="switchTab">💊 药箱</view>
+    <view class="page-tab {{tab === 'expiring' ? 'active' : ''}}" data-tab="expiring" bindtap="switchTab">⏰ 提醒</view>
+  </view>
+
+  <!-- 药箱 -->
+  <view wx:if="{{tab === 'med'}}">
+    <view class="stats-row">
+      <view class="stat-chip"><view class="stat-num">{{medTotal}}</view><view class="stat-label">全部药品</view></view>
+      <view class="stat-chip warn"><view class="stat-num">{{medExpiring}}</view><view class="stat-label">30 天内到期</view></view>
+      <view class="stat-chip danger"><view class="stat-num">{{medExpired}}</view><view class="stat-label">已过期</view></view>
+    </view>
+    <view class="search-bar">
+      <input class="search-input" value="{{searchKey}}" bindinput="onSearchInput" placeholder="搜药名、存放位置、备注或条码" />
+      <view class="search-clear" wx:if="{{searchKey !== ''}}" bindtap="clearSearch">×</view>
+    </view>
+    <view class="state-card" wx:if="{{medEmpty}}">
+      <view class="state-icon">💊</view>
+      <view class="state-title">{{emptyTitle}}</view>
+      <view class="state-desc">{{emptyDesc}}</view>
+    </view>
+    <view class="list-box" wx:if="{{medShow}}">
+      <view class="item-row" wx:for="{{medList}}" wx:key="id">
+        <image class="med-thumb" wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+        <view class="item-main" data-id="{{item.id}}" bindtap="openEdit">
+          <view class="item-title-row">
+            <text class="item-name">{{item.name}}</text>
+            <text class="badge badge-{{item.tone}}">{{item.statusText}}</text>
+          </view>
+          <text class="item-line" wx:for="{{item.lines}}" wx:for-item="line" wx:key="*this">{{line}}</text>
+        </view>
+        <view class="del-btn" data-id="{{item.id}}" catchtap="removeMed">删除</view>
+      </view>
+    </view>
+    <view class="card" style="margin-top: 28rpx;">
+      <view class="section-title">药品数据备份</view>
+      <view class="btn" style="margin-top: 24rpx;" bindtap="exportMeds">导出药品数据（JSON 文件）</view>
+      <view class="btn ghost" style="margin-top: 20rpx;" bindtap="importMeds">从文件导入药品数据</view>
+      <text class="hint">用于设备间备份与转移；导入时按条码或「名称+有效期」自动跳过重复。与网页版 / APP 导出格式互通。</text>
+    </view>
+    <view class="action-bar">
+      <view class="action-scan" bindtap="scanTap">扫码录入</view>
+      <view class="action-manual" bindtap="manualTap">手动录入</view>
+    </view>
+  </view>
+
+  <!-- 提醒 -->
+  <view wx:if="{{tab === 'expiring'}}">
+    <view class="warn-group" wx:for="{{groups}}" wx:for-item="g" wx:key="title">
+      <view class="group-head">
+        <text class="badge badge-{{g.tone}}">{{g.items.length}} 种</text>
+        <text class="group-title">{{g.title}}</text>
+      </view>
+      <view class="warn-item" wx:for="{{g.items}}" wx:key="name">
+        <view style="flex: 1; min-width: 0;">
+          <view class="warn-name">{{item.name}}</view>
+          <view class="warn-detail">{{item.detail}}</view>
+        </view>
+        <text class="badge badge-{{item.tone}}">{{item.text}}</text>
+      </view>
+    </view>
+    <view class="state-card" wx:if="{{allGood}}">
+      <view class="state-icon">✓</view>
+      <view class="state-title">一切正常</view>
+      <view class="state-desc">家里所有药品都在保质期内（30 天内无到期项）。</view>
+    </view>
+    <view class="state-card" wx:if="{{expEmpty}}">
+      <view class="state-icon">💊</view>
+      <view class="state-title">药箱还是空的</view>
+      <view class="state-desc">先去「药箱」页录入药品，这里会自动跟踪它们的有效期。</view>
+    </view>
+  </view>
+</view>

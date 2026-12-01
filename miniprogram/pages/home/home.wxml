@@ -1,0 +1,25 @@
+<view class="home">
+  <view class="hero">
+    <view class="home-title">唯读书与身体不可辜负</view>
+    <view class="home-sub">愿你拥有强健的体魄和有趣的灵魂</view>
+  </view>
+  <view class="cards">
+    <view class="home-card" hover-class="card-hover" bindtap="goBooks">
+      <image class="hc-icon" src="/assets/book-icon.png" mode="aspectFit" />
+      <view class="hc-body">
+        <view class="hc-name">书柜</view>
+        <view class="hc-desc">扫码记书 · 阅读进度</view>
+        <view class="hc-count brown">{{bookCount}}</view>
+      </view>
+    </view>
+    <view class="home-card" hover-class="card-hover" bindtap="goMeds">
+      <image class="hc-icon" src="/assets/med-icon.png" mode="aspectFit" />
+      <view class="hc-body">
+        <view class="hc-name">药箱</view>
+        <view class="hc-desc">扫码记药 · 过期提醒</view>
+        <view class="hc-count">{{medCount}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="home-note">所有数据保存在本设备微信内，不上传服务器。</view>
+</view>

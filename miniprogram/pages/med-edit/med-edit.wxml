@@ -1,0 +1,51 @@
+<view class="page-wrap">
+  <view class="card med-card">
+    <view style="font-size: 34rpx; font-weight: 700;">{{isEdit ? '编辑药品' : '录入药品'}}</view>
+    <text class="hint" wx:if="{{barcodeLine}}">{{barcodeLine}}</text>
+    <image class="editor-image" wx:if="{{imageUrl}}" src="{{imageUrl}}" mode="aspectFit" binderror="onImageError" />
+
+    <view class="field" style="margin-top: 24rpx;">
+      <view class="label">药品名称 <text class="required">*</text></view>
+      <input class="input" value="{{name}}" bindinput="onFieldInput" data-field="name" maxlength="40" placeholder="如：布洛芬缓释胶囊" />
+    </view>
+    <view class="field">
+      <view class="label">品牌</view>
+      <input class="input" value="{{brand}}" bindinput="onFieldInput" data-field="brand" maxlength="20" placeholder="如：金口馨" />
+    </view>
+    <view class="field">
+      <view class="label">生产厂商</view>
+      <input class="input" value="{{manufacturer}}" bindinput="onFieldInput" data-field="manufacturer" maxlength="40" placeholder="生产厂商" />
+    </view>
+    <view class="field">
+      <view class="label">有效期至 <text class="required">*</text></view>
+      <picker mode="date" value="{{expiry}}" start="{{dateStart}}" end="{{dateEnd}}" bindchange="onExpChange">
+        <view class="input picker-value {{expiry ? '' : 'placeholder'}}">{{expiry ? expiry : '选择年月日'}}</view>
+      </picker>
+    </view>
+    <view class="row2">
+      <view class="field">
+        <view class="label">数量</view>
+        <input class="input" type="digit" value="{{quantity}}" bindinput="onFieldInput" data-field="quantity" />
+      </view>
+      <view class="field">
+        <view class="label">单位</view>
+        <picker range="{{units}}" value="{{unitIndex}}" bindchange="onUnitChange">
+          <view class="input picker-value">{{units[unitIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="label">存放位置</view>
+        <input class="input" value="{{location}}" bindinput="onFieldInput" data-field="location" maxlength="20" placeholder="如：客厅药箱" />
+      </view>
+    </view>
+    <view class="field">
+      <view class="label">备注</view>
+      <textarea class="textarea" value="{{note}}" bindinput="onFieldInput" data-field="note" maxlength="100" placeholder="可选，如：饭后服用、儿童剂型" />
+    </view>
+    <view class="form-error" wx:if="{{error}}">{{error}}</view>
+    <view class="row2" style="margin-top: 36rpx;">
+      <view class="btn ghost" bindtap="cancelTap">取消</view>
+      <view class="btn {{saving ? 'disabled' : ''}}" bindtap="saveTap">保存</view>
+    </view>
+  </view>
+</view>

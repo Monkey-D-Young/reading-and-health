@@ -1,0 +1,22 @@
+# 构建产物
+web/读书与健康.html
+*.zip
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+
+# 微信开发者工具
+miniprogram/project.private.config.json
+
+# Node
+node_modules/
+
+# Android 本地构建中间产物
+android/build/
+android/unsigned.apk
+android/aligned.apk
+android/classes/
+android/dexout/
+android/res.zip

@@ -1,0 +1,123 @@
+<view class="page-wrap">
+  <view class="page-tabs">
+    <view class="page-tab brown {{tab === 'shelf' ? 'active' : ''}}" data-tab="shelf" bindtap="switchTab">📚 书架</view>
+    <view class="page-tab brown {{tab === 'stats' ? 'active' : ''}}" data-tab="stats" bindtap="switchTab">📊 统计</view>
+    <view class="page-tab brown {{tab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="switchTab">⚙ 我的</view>
+  </view>
+
+  <!-- 书架 -->
+  <view wx:if="{{tab === 'shelf'}}">
+    <view class="search-bar">
+      <input class="search-input" value="{{searchKey}}" bindinput="onSearchInput" placeholder="搜书名、作者、出版社、ISBN" />
+      <view class="search-clear" wx:if="{{searchKey !== ''}}" bindtap="clearSearch">×</view>
+    </view>
+    <view class="chips">
+      <view class="chip brown {{item.active ? 'active' : ''}}" wx:for="{{statusChips}}" wx:key="v" data-v="{{item.v}}" bindtap="setStatusFilter">{{item.t}}</view>
+    </view>
+    <view class="chips">
+      <view class="chip brown {{item.active ? 'active' : ''}}" wx:for="{{locationChips}}" wx:key="v" data-v="{{item.v}}" bindtap="setLocationFilter">{{item.t}}</view>
+    </view>
+    <view class="state-card" wx:if="{{shelfEmpty}}">
+      <view class="state-icon">📚</view>
+      <view class="state-title">{{emptyTitle}}</view>
+      <view class="state-desc">{{emptyDesc}}</view>
+    </view>
+    <view class="list-box brown" wx:if="{{shelfShow}}">
+      <view class="item-row" wx:for="{{bookList}}" wx:key="id" data-id="{{item.id}}" bindtap="openDetail">
+        <image class="thumb" wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" />
+        <view class="item-main">
+          <view class="item-title-row">
+            <text class="item-name">{{item.name}}</text>
+            <text class="badge badge-brown">{{item.statusText}}</text>
+          </view>
+          <text class="item-line" wx:for="{{item.lines}}" wx:for-item="line" wx:key="*this">{{line}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="action-bar">
+      <view class="action-scan brown" bindtap="scanTap">扫码添加书籍</view>
+      <view class="action-manual brown" bindtap="manualTap">手动添加</view>
+    </view>
+  </view>
+
+  <!-- 统计 -->
+  <view wx:if="{{tab === 'stats'}}">
+    <view class="stat-block">
+      <view class="stats-row">
+        <view class="stat-chip"><view class="stat-num">{{stTotal}}</view><view class="stat-label">藏书总量</view></view>
+        <view class="stat-chip"><view class="stat-num">{{stReading}}</view><view class="stat-label">在读</view></view>
+        <view class="stat-chip"><view class="stat-num">{{stYearRead}}</view><view class="stat-label">{{stYearLabel}}</view></view>
+      </view>
+    </view>
+    <view class="stat-block" wx:if="{{statusBars.length > 0}}">
+      <view class="sb-title">阅读状态</view>
+      <view class="bar-row" wx:for="{{statusBars}}" wx:key="n">
+        <view class="bar-label"><text>{{item.n}}</text><text>{{item.c}} 本 · {{item.p}}%</text></view>
+        <view class="bar-track"><view class="bar-fill brown" style="width:{{item.w}}%"></view></view>
+      </view>
+    </view>
+    <view class="stat-block" wx:if="{{categoryBars.length > 0}}">
+      <view class="sb-title">分类分布</view>
+      <view class="bar-row" wx:for="{{categoryBars}}" wx:key="n">
+        <view class="bar-label"><text>{{item.n}}</text><text>{{item.c}} 本 · {{item.p}}%</text></view>
+        <view class="bar-track"><view class="bar-fill brown" style="width:{{item.w}}%"></view></view>
+      </view>
+    </view>
+    <view class="stat-block" wx:if="{{locationBars.length > 0}}">
+      <view class="sb-title">存放位置分布</view>
+      <view class="bar-row" wx:for="{{locationBars}}" wx:key="n">
+        <view class="bar-label"><text>{{item.n}}</text><text>{{item.c}} 本 · {{item.p}}%</text></view>
+        <view class="bar-track"><view class="bar-fill brown" style="width:{{item.w}}%"></view></view>
+      </view>
+    </view>
+    <view class="stat-block">
+      <view class="sb-title">最近读完</view>
+      <view class="card">
+        <text class="hint" wx:if="{{recent.length === 0}}" style="margin-top: 0;">还没有读完的书，加油。</text>
+        <view wx:for="{{recent}}" wx:key="id">
+          <view class="item-row" style="padding: 16rpx 0;">
+            <view class="item-main">
+              <view class="item-name" style="font-size: 26rpx;">{{item.name}}</view>
+              <text class="item-line">{{item.date}} 读完</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的 -->
+  <view wx:if="{{tab === 'mine'}}">
+    <view class="card" style="margin-bottom: 28rpx;">
+      <view style="display: flex; align-items: center; gap: 24rpx; margin-bottom: 28rpx;">
+        <view class="profile-face">读</view>
+        <view>
+          <view style="font-size: 32rpx; font-weight: 600;">我的书柜</view>
+          <view style="color: #8f959e; font-size: 24rpx; margin-top: 6rpx;">数据保存在本设备微信内，不上传服务器</view>
+        </view>
+      </view>
+      <view class="label">存储用量</view>
+      <view class="usage-bar"><view class="usage-fill" style="width:{{usagePct}}%"></view></view>
+      <text class="hint">{{usageText}}</text>
+    </view>
+    <view class="card" style="margin-bottom: 28rpx;">
+      <view class="section-title">存放位置管理</view>
+      <view class="loc-row" wx:for="{{locRows}}" wx:key="name">
+        <text>{{item.name}}<text wx:if="{{item.custom}}" class="badge badge-brown" style="margin-left: 12rpx;">自定义</text></text>
+        <text class="loc-del" wx:if="{{item.custom}}" data-name="{{item.name}}" bindtap="removeLocation">删除</text>
+      </view>
+      <view class="btn ghost" style="margin-top: 20rpx;" bindtap="addLocation">＋ 新增位置</view>
+      <text class="hint">默认位置：卧室、书架上层、书架中层、书架下层、办公室。删除自定义位置不影响已标注的书籍。</text>
+    </view>
+    <view class="card" style="margin-bottom: 28rpx;">
+      <view class="section-title">书库导入 / 导出</view>
+      <view class="btn book" style="margin-top: 24rpx;" bindtap="exportBooks">导出书库（JSON 文件）</view>
+      <view class="btn book-ghost" style="margin-top: 20rpx;" bindtap="importBooks">从文件导入书库</view>
+      <text class="hint">导出文件含书名、作者、出版社、阅读状态等；导入时按 ISBN 自动跳过重复书目。与网页版 / APP 导出格式互通。</text>
+    </view>
+    <view class="card">
+      <view class="section-title">关于</view>
+      <text class="hint">「唯读书与身体不可辜负」书柜模块 · ISBN 识别由豆瓣代理与 OpenLibrary 提供，识别结果请核对后保存。封面拍照会压缩后存本机。识别查询域名需在小程序后台配置为 request 合法域名。</text>
+    </view>
+  </view>
+</view>

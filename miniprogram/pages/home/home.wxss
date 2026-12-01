@@ -1,0 +1,19 @@
+page { background: linear-gradient(160deg, #eef4ff 0%, #f3f0e9 100%); }
+.home { padding: 168rpx 40rpx 60rpx; }
+.hero { text-align: center; margin-bottom: 68rpx; }
+.home-title { font-size: 52rpx; font-weight: 700; letter-spacing: 2rpx; color: #1f2329; }
+.home-sub { margin-top: 20rpx; color: #646a73; font-size: 28rpx; }
+.cards { display: flex; flex-direction: column; gap: 32rpx; }
+.home-card {
+  display: flex; align-items: center; gap: 36rpx;
+  background: #fff; border: 1rpx solid #e5e8eb; border-radius: 36rpx;
+  padding: 36rpx 44rpx; box-shadow: 0 12rpx 36rpx rgba(31,35,41,.06);
+}
+.card-hover { transform: scale(.98); }
+.hc-icon { width: 136rpx; height: 136rpx; flex-shrink: 0; }
+.hc-body { flex: 1; min-width: 0; }
+.hc-name { font-size: 36rpx; font-weight: 700; }
+.hc-desc { margin-top: 10rpx; color: #8f959e; font-size: 24rpx; }
+.hc-count { margin-top: 16rpx; font-size: 26rpx; color: #1769e0; font-weight: 600; }
+.hc-count.brown { color: #8a6236; }
+.home-note { margin-top: 48rpx; text-align: center; color: #8f959e; font-size: 24rpx; line-height: 1.7; }

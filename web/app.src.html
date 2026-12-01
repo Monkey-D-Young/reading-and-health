@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1769e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="读书与健康">
+<title>读书与健康</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef1f6; color: #1f2329; font-size: 15px;
+}
+body[data-space="book"] { background: #faf7f2; }
+body[data-space="med"] { background: #f5f7fa; }
+body[data-space="home"] { background: linear-gradient(160deg, #eef4ff 0%, #f3f0e9 100%); }
+button { font-family: inherit; border: 0; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+.hide { display: none !important; }
+.page { max-width: 560px; margin: 0 auto; padding: 16px 16px 96px; min-height: 100vh; }
+
+.card { background: #fff; border: 1px solid #e7e4de; border-radius: 14px; padding: 16px; }
+body[data-space="med"] .card { border-color: #e5e8eb; }
+.state-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 26px 18px; min-height: 150px;
+    background: #fff; border: 1px solid #e5e8eb; border-radius: 14px;
+}
+.state-card.error { border-color: #ffd8d6; }
+.spinner { width: 22px; height: 22px; border: 3px solid #dbe8fb; border-top-color: #1769e0; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.state-icon { font-size: 26px; font-weight: 700; }
+.state-title { margin-top: 10px; font-size: 16px; font-weight: 600; }
+.state-desc { margin-top: 6px; color: #646a73; font-size: 13px; line-height: 1.6; }
+
+.btn { display: block; width: 100%; padding: 11px 0; border-radius: 10px; background: #1769e0; color: #fff; font-size: 14px; font-weight: 600; }
+.btn:disabled { opacity: .6; }
+.btn.ghost { background: #f2f3f5; color: #1f2329; }
+.btn.danger { background: #fff0ef; color: #d4380d; }
+.btn.book { background: #8a6236; }
+.btn.book.ghost { background: #f0ebe3; color: #5a4322; }
+
+.field { margin-top: 14px; }
+.label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.label { font-size: 13px; color: #1f2329; }
+.required { color: #d4380d; }
+.input, .textarea, select.input { width: 100%; padding: 10px 12px; border: 1px solid #d6d8dc; border-radius: 10px; background: #fff; color: #1f2329; font-size: 14px; }
+.textarea { min-height: 70px; resize: vertical; }
+.row2 { display: flex; gap: 10px; }
+.row2 .field { flex: 1; }
+.form-error { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #fff0ef; color: #d4380d; font-size: 12px; }
+.hint { display: block; margin-top: 10px; color: #8f959e; font-size: 12px; line-height: 1.6; }
+.link-btn { color: #1769e0; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-red { background: #ffece9; color: #d4380d; }
+.badge-orange { background: #fff1e3; color: #d46b0d; }
+.badge-yellow { background: #fff7d6; color: #8a6d00; }
+.badge-green { background: #e8f7ec; color: #1f7a3d; }
+.badge-gray { background: #f0f1f2; color: #646a73; }
+.badge-blue { background: #eef5ff; color: #1769e0; }
+.badge-brown { background: #f0ebe3; color: #7c5c33; }
+.badge-olive { background: #fff1e3; color: #a46112; }
+
+/* 首页 */
+#homeView { display: flex; flex-direction: column; justify-content: flex-start; padding-top: 84px; min-height: 100vh; padding-bottom: 40px; }
+.home-hero { text-align: center; margin-bottom: 34px; }
+.home-title { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+.home-sub { margin-top: 10px; color: #646a73; font-size: 14px; }
+.home-cards { display: flex; flex-direction: column; gap: 16px; }
+.home-card {
+    display: flex; align-items: center; gap: 18px;
+    background: #fff; border: 1px solid #e5e8eb; border-radius: 18px;
+    padding: 18px 22px; cursor: pointer; transition: transform .1s;
+    box-shadow: 0 6px 18px rgba(31,35,41,.06);
+}
+.home-card:active { transform: scale(.98); }
+.home-card .hc-icon-img { width: 68px; height: 68px; object-fit: contain; flex-shrink: 0; border-radius: 14px; }
+.home-card .hc-body { flex: 1; min-width: 0; }
+.home-card .hc-name { font-size: 18px; font-weight: 700; }
+.home-card .hc-desc { margin-top: 5px; color: #8f959e; font-size: 12px; }
+.home-card .hc-count { margin-top: 8px; font-size: 13px; color: #1769e0; font-weight: 600; }
+.home-card.book .hc-count { color: #8a6236; }
+.home-note { margin-top: 24px; text-align: center; color: #8f959e; font-size: 12px; line-height: 1.7; }
+
+/* 空间头部 */
+.space-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.space-title { font-size: 19px; font-weight: 700; }
+.space-back { color: #646a73; font-size: 13px; cursor: pointer; padding: 6px 0; }
+.space-sub { color: #8f959e; font-size: 12px; margin-top: 3px; }
+
+/* tabbar */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; background: #fff; border-top: 1px solid #eceef0; padding-bottom: env(safe-area-inset-bottom); max-width: 560px; margin: 0 auto; }
+.tab-item { flex: 1; text-align: center; padding: 9px 0 11px; color: #646a73; font-size: 12px; cursor: pointer; }
+.tab-item.active { color: #1769e0; font-weight: 600; }
+body[data-space="book"] .tab-item.active { color: #8a6236; }
+.tab-icon { font-size: 17px; }
+
+/* 通用列表 */
+.stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.stat-chip { flex: 1; background: #fff; border: 1px solid #e5e8eb; border-radius: 12px; padding: 10px 12px; }
+.stat-chip.warn { border-color: #ffe2b8; background: #fffaf0; }
+.stat-chip.danger { border-color: #ffd8d6; background: #fff8f7; }
+.stat-num { font-size: 20px; font-weight: 700; }
+.stat-chip.danger .stat-num { color: #d4380d; }
+.stat-chip.warn .stat-num { color: #d46b0d; }
+.stat-label { margin-top: 3px; color: #646a73; font-size: 11px; }
+
+.search-bar { position: relative; margin-bottom: 12px; }
+.search-input { width: 100%; padding: 10px 34px 10px 13px; border: 1px solid #d6d8dc; border-radius: 11px; background: #fff; font-size: 13px; }
+.search-clear { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: #8f959e; font-size: 18px; cursor: pointer; padding: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { padding: 6px 14px; border: 1px solid #d6d8dc; border-radius: 999px; background: #fff; color: #646a73; font-size: 12px; cursor: pointer; }
+.chip.active { border-color: #1769e0; background: #eef5ff; color: #1769e0; font-weight: 600; }
+body[data-space="book"] .chip.active { border-color: #8a6236; background: #f0ebe3; color: #8a6236; }
+
+.med-list, .shelf-list { background: #fff; border: 1px solid #e5e8eb; border-radius: 14px; padding: 4px 14px; }
+body[data-space="book"] .shelf-list { border-color: #e7e4de; }
+.item-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #f0f1f2; }
+.item-row:first-child { border-top: 0; }
+.thumb { width: 44px; height: 58px; border-radius: 6px; border: 1px solid #e5e8eb; background: #f5f7fa; object-fit: cover; flex-shrink: 0; }
+.med-thumb { width: 46px; height: 46px; border-radius: 8px; border: 1px solid #e5e8eb; background: #f5f7fa; object-fit: cover; flex-shrink: 0; }
+.item-main { flex: 1; min-width: 0; cursor: pointer; }
+.item-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.item-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-line { display: block; margin-top: 4px; color: #646a73; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.del-btn { flex-shrink: 0; background: #fff0ef; color: #d4380d; font-size: 12px; padding: 6px 11px; border-radius: 8px; }
+
+.action-bar { position: fixed; left: 16px; right: 16px; bottom: 74px; display: flex; gap: 10px; z-index: 10; }
+.action-scan { flex: 2; padding: 12px 0; background: #1769e0; color: #fff; font-size: 15px; font-weight: 600; border-radius: 999px; box-shadow: 0 8px 16px rgba(23,105,224,.3); }
+body[data-space="book"] .action-scan { background: #8a6236; box-shadow: 0 8px 16px rgba(138,98,54,.3); }
+.action-manual { flex: 1; padding: 12px 0; background: #fff; color: #1769e0; font-size: 15px; border: 1px solid #b9d4f7; border-radius: 999px; }
+body[data-space="book"] .action-manual { color: #8a6236; border-color: #d3c3ab; }
+
+/* 统计 */
+.stat-block { margin-bottom: 14px; }
+.stat-block .sb-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.bar-row { margin-bottom: 9px; }
+.bar-row .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: #646a73; margin-bottom: 4px; }
+.bar-track { height: 8px; border-radius: 999px; background: #f0f1f2; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: #1769e0; }
+body[data-space="book"] .bar-fill { background: #a47b45; }
+.stat-big { display: flex; gap: 10px; }
+.stat-big .stat-chip { text-align: left; }
+
+/* 详情 */
+.detail-cover { width: 110px; height: 152px; object-fit: cover; border-radius: 10px; border: 1px solid #e5e8eb; background: #f5f7fa; }
+.detail-head { display: flex; gap: 12px; }
+.detail-info { flex: 1; min-width: 0; }
+.detail-name { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.detail-author { margin-top: 5px; color: #646a73; font-size: 12px; }
+.detail-badges { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.field-rows { margin-top: 14px; border-top: 1px solid #f0f1f2; }
+.field-row { display: flex; padding: 9px 0; border-top: 1px solid #f0f1f2; font-size: 13px; }
+.field-row:first-child { border-top: 0; }
+.fr-label { flex: 0 0 76px; color: #8f959e; }
+.fr-value { flex: 1; color: #1f2329; word-break: break-all; }
+.status-row { display: flex; gap: 8px; margin-top: 12px; }
+.status-opt { flex: 1; text-align: center; padding: 9px 0; border: 1px solid #d6d8dc; border-radius: 10px; background: #fff; color: #646a73; font-size: 13px; cursor: pointer; }
+.status-opt.active { border-color: #1769e0; background: #eef5ff; color: #1769e0; font-weight: 600; }
+body[data-space="book"] .status-opt.active { border-color: #8a6236; background: #f0ebe3; color: #8a6236; }
+.detail-actions { display: flex; gap: 8px; margin-top: 14px; }
+.detail-actions .btn { padding: 9px 0; font-size: 13px; }
+.link-line { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid #f0f1f2; font-size: 13px; }
+.link-line:first-child { border-top: 0; }
+
+/* 弹层 */
+.mask { position: fixed; inset: 0; background: rgba(31,35,41,.36); z-index: 30; }
+.sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 31;
+    background: #fff; border-radius: 16px 16px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+    max-height: 90vh; overflow-y: auto; max-width: 560px; margin: 0 auto;
+}
+.sheet-title { font-size: 17px; font-weight: 600; }
+.sheet-subtitle { margin-top: 5px; color: #8f959e; font-size: 12px; line-height: 1.5; }
+.sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+.sheet-actions .btn { flex: 1; }
+.sheet-actions .btn.cancel { background: #f2f3f5; color: #1f2329; }
+.detail-cover-wrap { display: flex; gap: 10px; margin-top: 12px; align-items: flex-end; }
+
+/* 扫码 */
+.scan-video-box { position: relative; margin-top: 12px; border-radius: 12px; overflow: hidden; background: #111; }
+.scan-video-box video { width: 100%; height: 230px; object-fit: cover; display: block; }
+/* 封面拍摄：竖屏 3:4 取景，预览即成片 */
+.portrait-box { aspect-ratio: 3 / 4; }
+.portrait-box video { height: 100%; }
+.scan-tip { margin-top: 10px; color: #646a73; font-size: 12px; text-align: center; }
+
+/* 我的页 */
+.profile-avatar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.profile-face { width: 52px; height: 52px; border-radius: 50%; background: #f0ebe3; color: #8a6236; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; }
+.profile-name { font-size: 16px; font-weight: 600; }
+.profile-sub { color: #8f959e; font-size: 12px; margin-top: 3px; }
+.loc-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid #f0f1f2; font-size: 13px; }
+.loc-row:first-of-type { border-top: 0; }
+.loc-del { color: #d4380d; font-size: 12px; cursor: pointer; }
+.usage-bar { height: 8px; border-radius: 999px; background: #f0f1f2; overflow: hidden; margin-top: 6px; }
+.usage-fill { height: 100%; background: #1769e0; }
+
+#toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: rgba(31,35,41,.9); color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; z-index: 99; max-width: 80vw; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body data-space="home">
+
+<!-- ========== 首页 ========== -->
+<div class="page hide" id="homeView">
+    <div class="home-hero">
+        <div class="home-title">唯读书与健康不可辜负</div>
+        <div class="home-sub">愿你拥有强健的体魄和有趣的灵魂</div>
+    </div>
+    <div class="home-cards">
+        <div class="home-card book" onclick="openSpace('book')">
+            <img class="hc-icon-img" id="homeBookIcon" alt="书柜">
+            <div class="hc-body">
+                <div class="hc-name">书柜</div>
+                <div class="hc-desc">扫码记书 · 阅读进度</div>
+                <div class="hc-count" id="homeBookCount"></div>
+            </div>
+        </div>
+        <div class="home-card med" onclick="openSpace('med')">
+            <img class="hc-icon-img" id="homeMedIcon" alt="药箱">
+            <div class="hc-body">
+                <div class="hc-name">药箱</div>
+                <div class="hc-desc">扫码记药 · 过期提醒</div>
+                <div class="hc-count" id="homeMedCount"></div>
+            </div>
+        </div>
+    </div>
+    <div class="home-note">所有数据保存在本设备浏览器/应用内，不上传服务器。</div>
+</div>
+
+<!-- ========== 书柜空间 ========== -->
+<div class="page hide" id="bookSpace">
+    <div class="space-header">
+        <div>
+            <div class="space-title">简洁书架</div>
+            <div class="space-sub">扫 ISBN 记书，跟踪阅读进度</div>
+        </div>
+        <span class="space-back" onclick="openSpace('home')">⌂ 返回首页</span>
+    </div>
+
+    <!-- 书架 -->
+    <div id="tabShelf">
+        <div class="search-bar">
+            <input class="search-input" id="bookSearch" placeholder="搜书名、作者、出版社、ISBN">
+            <span class="search-clear hide" id="bookSearchClear" onclick="clearBookSearch()">×</span>
+        </div>
+        <div class="chips" id="statusChips"></div>
+        <div class="chips" id="locationChips"></div>
+        <div class="state-card hide" id="shelfEmpty">
+            <div class="state-icon">📚</div>
+            <div class="state-title">书架还是空的</div>
+            <div class="state-desc">点下方「扫码添加」对准书背面 ISBN 条码，自动识别书名作者出版社。</div>
+        </div>
+        <div class="shelf-list hide" id="shelfList"></div>
+    </div>
+
+    <!-- 统计 -->
+    <div id="tabStats" class="hide">
+        <div class="stat-block">
+            <div class="stat-big">
+                <div class="stat-chip"><div class="stat-num" id="stTotal">0</div><div class="stat-label">藏书总量</div></div>
+                <div class="stat-chip"><div class="stat-num" id="stReading">0</div><div class="stat-label">在读</div></div>
+                <div class="stat-chip"><div class="stat-num" id="stYearRead">0</div><div class="stat-label" id="stYearLabel">今年读完</div></div>
+            </div>
+        </div>
+        <div class="stat-block">
+            <div class="sb-title">阅读状态</div>
+            <div id="stStatusBars"></div>
+        </div>
+        <div class="stat-block">
+            <div class="sb-title">分类分布</div>
+            <div id="stCategoryBars"></div>
+        </div>
+        <div class="stat-block">
+            <div class="sb-title">存放位置分布</div>
+            <div id="stLocationBars"></div>
+        </div>
+        <div class="stat-block">
+            <div class="sb-title">最近读完</div>
+            <div class="card" id="stRecent"></div>
+        </div>
+    </div>
+
+    <!-- 我的 -->
+    <div id="tabMine" class="hide">
+        <div class="card" style="margin-bottom:14px;">
+            <div class="profile-avatar">
+                <div class="profile-face">读</div>
+                <div>
+                    <div class="profile-name">我的书柜</div>
+                    <div class="profile-sub">数据保存在本设备，不上传服务器</div>
+                </div>
+            </div>
+            <div class="label">存储用量</div>
+            <div class="usage-bar"><div class="usage-fill" id="usageFill" style="width:0%"></div></div>
+            <span class="hint" id="usageText"></span>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px;">存放位置管理</div>
+            <div id="locRows"></div>
+            <button class="btn ghost" style="margin-top:10px;" onclick="addLocationPrompt()">＋ 新增位置</button>
+            <span class="hint">默认位置：卧室、书架上层、书架中层、书架下层、办公室。删除自定义位置不影响已标注的书籍。</span>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:600;">书库导入 / 导出</div>
+            <button class="btn book" style="margin-top:12px;" onclick="exportBooks()">导出书库（JSON 文件）</button>
+            <button class="btn book ghost" style="margin-top:10px;" onclick="$('importFile').click()">从文件导入书库</button>
+            <input type="file" id="importFile" accept=".json,application/json" class="hide">
+            <span class="hint">导出文件含书名、作者、出版社、阅读状态等；导入时按 ISBN 自动跳过重复书目。</span>
+        </div>
+        <div class="card">
+            <div style="font-size:14px;font-weight:600;">关于</div>
+            <span class="hint">「读书与健康」书柜模块 · ISBN 识别由豆瓣代理与 OpenLibrary 提供，识别结果请核对后保存。封面拍照会压缩后存本机。</span>
+        </div>
+    </div>
+
+    <div class="action-bar hide" id="bookActionBar">
+        <button class="action-scan" onclick="openScan('isbn')">扫码添加书籍</button>
+        <button class="action-manual" onclick="openBookEditor(null)">手动添加</button>
+    </div>
+    <div class="tabbar">
+        <div class="tab-item active" id="navShelf" onclick="switchBookTab('shelf')"><div class="tab-icon">📚</div>书架</div>
+        <div class="tab-item" id="navStats" onclick="switchBookTab('stats')"><div class="tab-icon">📊</div>统计</div>
+        <div class="tab-item" id="navMine" onclick="switchBookTab('mine')"><div class="tab-icon">⚙</div>我的</div>
+    </div>
+</div>
+
+<!-- ========== 药箱空间 ========== -->
+<div class="page hide" id="medSpace">
+    <div class="space-header">
+        <div>
+            <div class="space-title">家庭药箱</div>
+            <div class="space-sub">扫条码记药，过期前提前提醒</div>
+        </div>
+        <span class="space-back" onclick="openSpace('home')">⌂ 返回首页</span>
+    </div>
+
+    <!-- 药箱 -->
+    <div id="tabMed">
+        <div class="stats-row">
+            <div class="stat-chip"><div class="stat-num" id="medTotal">0</div><div class="stat-label">全部药品</div></div>
+            <div class="stat-chip warn"><div class="stat-num" id="medExpiring">0</div><div class="stat-label">30 天内到期</div></div>
+            <div class="stat-chip danger"><div class="stat-num" id="medExpired">0</div><div class="stat-label">已过期</div></div>
+        </div>
+        <div class="search-bar">
+            <input class="search-input" id="medSearch" placeholder="搜药名、存放位置、备注或条码">
+            <span class="search-clear hide" id="medSearchClear" onclick="clearMedSearch()">×</span>
+        </div>
+        <div class="state-card hide" id="medEmpty">
+            <div class="state-icon">💊</div>
+            <div class="state-title">药箱还是空的</div>
+            <div class="state-desc">点下方「扫码录入」对着药盒条码扫一下，自动带出药品名称与图片；没有条码的药可以手动录入。</div>
+        </div>
+        <div class="med-list hide" id="medList"></div>
+        <div class="card" id="medBackupCard" style="margin-top:14px;">
+            <div style="font-size:14px;font-weight:600;">药品数据备份</div>
+            <button class="btn" style="margin-top:12px;" onclick="exportMeds()">导出药品数据（JSON 文件）</button>
+            <button class="btn ghost" style="margin-top:10px;" onclick="$('medImportFile').click()">从文件导入药品数据</button>
+            <input type="file" id="medImportFile" accept=".json,application/json" class="hide">
+            <span class="hint">用于设备间备份与转移；导入时按条码或「名称+有效期」自动跳过重复。</span>
+        </div>
+    </div>
+
+    <!-- 提醒 -->
+    <div id="tabExpiring" class="hide">
+        <div class="hero space-header" style="margin-bottom:12px;">
+            <div class="space-title" style="font-size:17px;">有效期提醒</div>
+        </div>
+        <div id="expGroups"></div>
+        <div class="state-card hide" id="expAllGood">
+            <div class="state-icon">✓</div>
+            <div class="state-title">一切正常</div>
+            <div class="state-desc">家里所有药品都在保质期内（30 天内无到期项）。</div>
+        </div>
+        <div class="state-card hide" id="expEmpty">
+            <div class="state-icon">💊</div>
+            <div class="state-title">药箱还是空的</div>
+            <div class="state-desc">先去「药箱」页录入药品，这里会自动跟踪它们的有效期。</div>
+        </div>
+    </div>
+
+    <div class="action-bar hide" id="medActionBar">
+        <button class="action-scan" onclick="openScan('drug')">扫码录入</button>
+        <button class="action-manual" onclick="openMedEditor(null)">手动录入</button>
+    </div>
+    <div class="tabbar">
+        <div class="tab-item active" id="navMed" onclick="switchMedTab('med')"><div class="tab-icon">💊</div>药箱</div>
+        <div class="tab-item" id="navExpiring" onclick="switchMedTab('expiring')"><div class="tab-icon">⏰</div>提醒</div>
+    </div>
+</div>
+
+<!-- 药品编辑弹层 -->
+<div class="mask hide" id="medEditorMask" onclick="closeMedEditor()"></div>
+<div class="sheet hide" id="medEditorSheet">
+    <div class="sheet-title" id="medEditorTitle">录入药品</div>
+    <div class="sheet-subtitle" id="medEditorBarcode"></div>
+    <img class="editor-image hide" id="medEditorImage" alt="">
+    <span class="form-error hide" id="medEditorError"></span>
+    <div class="field" style="margin-top:12px;">
+        <div class="label">药品名称 <span class="required">*</span></div>
+        <input class="input" id="mName" maxlength="40" placeholder="如：布洛芬缓释胶囊">
+    </div>
+    <div class="field">
+        <div class="label">品牌</div>
+        <input class="input" id="mBrand" maxlength="20" placeholder="如：金口馨">
+    </div>
+    <div class="field">
+        <div class="label">生产厂商</div>
+        <input class="input" id="mManufacturer" maxlength="40" placeholder="生产厂商">
+    </div>
+    <div class="field">
+        <div class="label">有效期至 <span class="required">*</span></div>
+        <div class="row2">
+            <select class="input" id="mExpY"></select>
+            <select class="input" id="mExpM"></select>
+            <select class="input" id="mExpD"></select>
+        </div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <div class="label">数量</div>
+            <input class="input" id="mQuantity" type="number" min="0" value="1">
+        </div>
+        <div class="field">
+            <div class="label">单位</div>
+            <select class="input" id="mUnit"></select>
+        </div>
+        <div class="field">
+            <div class="label">存放位置</div>
+            <input class="input" id="mLocation" maxlength="20" placeholder="如：客厅药箱">
+        </div>
+    </div>
+    <div class="field">
+        <div class="label">备注</div>
+        <textarea class="textarea" id="mNote" maxlength="100" placeholder="可选，如：饭后服用、儿童剂型"></textarea>
+    </div>
+    <div class="sheet-actions">
+        <button class="btn cancel" onclick="closeMedEditor()">取消</button>
+        <button class="btn" id="medSaveBtn" onclick="saveMedicine()">保存</button>
+    </div>
+</div>
+
+<!-- 书籍编辑弹层 -->
+<div class="mask hide" id="bookEditorMask" onclick="closeBookEditor()"></div>
+<div class="sheet hide" id="bookEditorSheet">
+    <div class="sheet-title" id="bookEditorTitle">添加书籍</div>
+    <div class="sheet-subtitle" id="bookLookupMsg"></div>
+    <img class="editor-image hide" id="bookEditorCover" alt="封面">
+    <span class="form-error hide" id="bookEditorError"></span>
+    <div class="field" style="margin-top:12px;">
+        <div class="label-row">
+            <span class="label">ISBN</span>
+            <span class="link-btn" id="bookLookupBtn">识别此 ISBN</span>
+        </div>
+        <input class="input" id="bIsbn" maxlength="20" placeholder="13 位 ISBN，可扫码或手动输入">
+    </div>
+    <div class="field">
+        <div class="label">书名 <span class="required">*</span></div>
+        <input class="input" id="bTitle" maxlength="80" placeholder="书名">
+    </div>
+    <div class="field">
+        <div class="label">副标题</div>
+        <input class="input" id="bSubtitle" maxlength="80" placeholder="可选">
+    </div>
+    <div class="row2">
+        <div class="field">
+            <div class="label">作者</div>
+            <input class="input" id="bAuthor" maxlength="60" placeholder="多人用、连接">
+        </div>
+        <div class="field">
+            <div class="label">译者</div>
+            <input class="input" id="bTranslator" maxlength="60" placeholder="可选">
+        </div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <div class="label">出版社</div>
+            <input class="input" id="bPublisher" maxlength="40">
+        </div>
+        <div class="field">
+            <div class="label">出版日期</div>
+            <input class="input" id="bPubDate" maxlength="10" placeholder="YYYY-MM">
+        </div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <div class="label">页数</div>
+            <input class="input" id="bPages" type="number" min="0" placeholder="0">
+        </div>
+        <div class="field">
+            <div class="label">定价</div>
+            <input class="input" id="bPrice" maxlength="16" placeholder="如 59.00元">
+        </div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <div class="label">装帧</div>
+            <select class="input" id="bBinding">
+                <option value="">未设置</option>
+                <option value="平装">平装</option>
+                <option value="精装">精装</option>
+            </select>
+        </div>
+        <div class="field">
+            <div class="label">分类</div>
+            <select class="input" id="bCategory"></select>
+        </div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <div class="label">存放位置</div>
+            <select class="input" id="bLocation"></select>
+        </div>
+        <div class="field">
+            <div class="label">阅读状态</div>
+            <select class="input" id="bStatus">
+                <option value="unread">未读</option>
+                <option value="reading">在读</option>
+                <option value="read">已读</option>
+            </select>
+        </div>
+    </div>
+    <div class="field">
+        <div class="label">一句话简介</div>
+        <textarea class="textarea" id="bSummary" maxlength="80" placeholder="可选"></textarea>
+    </div>
+    <div class="field">
+        <div class="label">我的备注</div>
+        <textarea class="textarea" id="bNotes" maxlength="200" placeholder="可选"></textarea>
+    </div>
+    <div class="field">
+        <div class="label-row">
+            <span class="label">封面（拍书封或从相册选，压缩后存本机）</span>
+            <span class="link-btn" id="bookCoverRemove">移除</span>
+        </div>
+        <input type="file" id="bookCoverAlbum" accept="image/*" class="hide">
+        <div class="row2" style="margin-top:6px;">
+            <button class="btn ghost" onclick="openCoverCamera()">📷 拍封面</button>
+            <button class="btn ghost" onclick="$('bookCoverAlbum').click()">🖼 选照片</button>
+        </div>
+    </div>
+    <div class="sheet-actions">
+        <button class="btn cancel" onclick="closeBookEditor()">取消</button>
+        <button class="btn book" id="bookSaveBtn" onclick="saveBook()">保存</button>
+    </div>
+</div>
+
+<!-- 书籍详情弹层 -->
+<div class="mask hide" id="bookDetailMask" onclick="closeBookDetail()"></div>
+<div class="sheet hide" id="bookDetailSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="sheet-title">书籍详情</div>
+        <span class="link-btn" onclick="closeBookDetail()">关闭</span>
+    </div>
+    <div id="bookDetailBody"></div>
+</div>
+
+<!-- 扫码弹层 -->
+<div class="mask hide" id="scanMask" onclick="closeScan()"></div>
+<div class="sheet hide" id="scanSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="sheet-title" id="scanTitle">扫码</div>
+        <span class="link-btn" onclick="closeScan()">关闭</span>
+    </div>
+    <div class="scan-video-box"><video id="scanVideo" playsinline muted></video></div>
+    <div class="scan-tip" id="scanTip"></div>
+    <div class="field">
+        <div class="label" id="scanManualLabel">扫不出来？手动输入</div>
+        <div class="row2">
+            <input class="input" id="manualCode" type="tel" maxlength="20">
+            <button class="btn" style="flex:0 0 auto;width:auto;padding:0 16px;" onclick="submitManualCode()">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 封面拍摄弹层 -->
+<div class="mask hide" id="camMask" onclick="closeCoverCamera()"></div>
+<div class="sheet hide" id="camSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="sheet-title">拍摄封面</div>
+        <span class="link-btn" onclick="closeCoverCamera()">关闭</span>
+    </div>
+    <div class="scan-video-box portrait-box"><video id="coverVideo" playsinline muted></video></div>
+    <div class="scan-tip" id="coverCamTip">正在打开摄像头…</div>
+    <button class="btn" style="margin-top:12px;" onclick="shootCover()">📸 拍摄并使用</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* __JSQR_LIB__ */
+</script>
+<script>
+"use strict";
+// ================= 「读书与健康」单机版 =================
+// 书柜（简洁书架）+ 药箱（家庭药箱），全部数据存 localStorage，无注册无云端。
+
+const UNITS = ['盒', '瓶', '板', '支', '袋', '罐', '粒'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86400000;
+const DEFAULT_LOCATIONS = ['卧室', '书架上层', '书架中层', '书架下层', '办公室'];
+const CATEGORIES = ['文学小说', '人文社科', '历史传记', '经济管理', '科技科普', '艺术设计', '生活育儿', '教育学习', '童书绘本', '其他'];
+const STATUS_MAP = { unread: { text: '未读', tone: 'gray' }, reading: { text: '在读', tone: 'orange' }, read: { text: '已读', tone: 'green' } };
+const STATUS_ORDER = ['unread', 'reading', 'read'];
+
+const ISBN_PROXY = 'https://wbapp-8k14zmnokdf63gu9r2rfh7.app.workbuddy.host/lookup?isbn=';
+const ISBN_PROXY_SHARECODE = '5K2RNV2W35';
+const DRUGDB_HOST = 'https://v1.apizero.cn';
+
+const KEYS = { books: 'dushu_books', locations: 'dushu_locations', meds: 'dushu_meds', drugCache: 'dushu_drugcache' };
+
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove('hide');
+const hide = id => $(id).classList.add('hide');
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function pad(v) { return v < 10 ? '0' + String(v) : String(v); }
+function todayString() { const n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); }
+function uid() { return Date.now() + '-' + Math.floor(Math.random() * 1000000); }
+function isValidDate(s) { return typeof s === 'string' && DATE_RE.test(s) && !isNaN(new Date(s.replace(/-/g, '/')).getTime()); }
+function diffDays(d) {
+    if (!isValidDate(d)) return null;
+    const p = d.split('-');
+    const expiry = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    const now = new Date();
+    return Math.round((expiry.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / DAY_MS);
+}
+function statusOf(d) {
+    const diff = diffDays(d);
+    if (diff === null) return { text: '有效期待补', tone: 'gray' };
+    if (diff < 0) return { text: '已过期 ' + (-diff) + ' 天', tone: 'red' };
+    if (diff === 0) return { text: '今天到期', tone: 'red' };
+    if (diff <= 7) return { text: diff + ' 天后到期', tone: 'orange' };
+    if (diff <= 30) return { text: '剩 ' + diff + ' 天', tone: 'yellow' };
+    return { text: '剩 ' + diff + ' 天', tone: 'green' };
+}
+function expiryText(d) { return isValidDate(d) ? '有效期至 ' + d : '有效期待补'; }
+function formatDate(v) {
+    if (!v) return '';
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return String(v).slice(0, 10);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function lsGet(key, fallback) {
+    try {
+        const v = JSON.parse(localStorage.getItem(key));
+        return v === null || v === undefined ? fallback : v;
+    } catch (e) { return fallback; }
+}
+function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { toast('本机存储空间不足，保存失败'); return false; }
+}
+function getBooks() { return lsGet(KEYS.books, []); }
+function setBooks(list) { return lsSet(KEYS.books, list); }
+function getMeds() { return lsGet(KEYS.meds, []); }
+function setMeds(list) { return lsSet(KEYS.meds, list); }
+function getLocations() { return lsGet(KEYS.locations, []); }
+function setLocations(list) { return lsSet(KEYS.locations, list); }
+function allLocations() { return DEFAULT_LOCATIONS.concat(getLocations().filter(l => DEFAULT_LOCATIONS.indexOf(l) < 0)); }
+
+// ================= 首页与空间切换 =================
+let space = 'home';
+function refreshHomeCounts() {
+    $('homeBookCount').textContent = getBooks().length + ' 本藏书';
+    $('homeMedCount').textContent = getMeds().length + ' 种药品';
+}
+function openSpace(target) {
+    space = target;
+    document.body.setAttribute('data-space', target === 'home' ? 'home' : target);
+    hide('bookSpace'); hide('medSpace');
+    if (target === 'home') {
+        show('homeView');
+        refreshHomeCounts();
+    } else if (target === 'book') {
+        hide('homeView'); show('bookSpace');
+        switchBookTab('shelf');
+    } else {
+        hide('homeView'); show('medSpace');
+        switchMedTab('med');
+    }
+    window.scrollTo(0, 0);
+}
+function switchBookTab(tab) {
+    ['shelf', 'stats', 'mine'].forEach(t => {
+        const cid = t === 'shelf' ? 'tabShelf' : (t === 'stats' ? 'tabStats' : 'tabMine');
+        const nid = t === 'shelf' ? 'navShelf' : (t === 'stats' ? 'navStats' : 'navMine');
+        $(cid).classList.toggle('hide', t !== tab);
+        $(nid).classList.toggle('active', t === tab);
+    });
+    $('bookActionBar').classList.toggle('hide', tab !== 'shelf');
+    if (tab === 'stats') renderStats();
+    if (tab === 'mine') renderMine();
+    if (tab === 'shelf') renderShelf();
+    window.scrollTo(0, 0);
+}
+function switchMedTab(tab) {
+    ['med', 'expiring'].forEach(t => {
+        const cid = t === 'med' ? 'tabMed' : 'tabExpiring';
+        const nid = t === 'med' ? 'navMed' : 'navExpiring';
+        $(cid).classList.toggle('hide', t !== tab);
+        $(nid).classList.toggle('active', t === tab);
+    });
+    $('medActionBar').classList.toggle('hide', tab !== 'med');
+    if (tab === 'med') renderMeds(); else renderExpiring();
+    window.scrollTo(0, 0);
+}
+
+// ================= 书柜：书架 =================
+let bookSearchKey = '';
+let bookStatusFilter = '';
+let bookLocationFilter = '';
+function filteredBooks() {
+    const key = bookSearchKey.trim().toLowerCase();
+    return getBooks().filter(b => {
+        if (bookStatusFilter && b.status !== bookStatusFilter) return false;
+        if (bookLocationFilter && (b.location || '') !== bookLocationFilter) return false;
+        if (!key) return true;
+        const hay = [b.title, b.subtitle, b.author, b.publisher, b.isbn].map(v => typeof v === 'string' ? v.toLowerCase() : '').join(' ');
+        return hay.indexOf(key) !== -1;
+    }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function renderShelf() {
+    const books = getBooks();
+    // 状态 chips
+    const chips = [{ v: '', t: '全部' }].concat(STATUS_ORDER.map(k => ({ v: k, t: STATUS_MAP[k].text })));
+    $('statusChips').innerHTML = chips.map(c =>
+        '<span class="chip ' + (bookStatusFilter === c.v ? 'active' : '') + '" onclick="setStatusFilter(\'' + c.v + '\')">' + c.t + '</span>').join('');
+    // 位置 chips
+    const usedLocs = [];
+    books.forEach(b => { if (b.location && usedLocs.indexOf(b.location) < 0) usedLocs.push(b.location); });
+    const locChips = [{ v: '', t: '全部位置' }].concat(usedLocs.sort().map(l => ({ v: l, t: l })));
+    $('locationChips').innerHTML = locChips.map(c =>
+        '<span class="chip ' + (bookLocationFilter === c.v ? 'active' : '') + '" onclick="setLocationFilter(\'' + esc(c.v) + '\')">' + esc(c.t) + '</span>').join('');
+    $('bookSearchClear').classList.toggle('hide', bookSearchKey === '');
+    const filtered = filteredBooks();
+    hide('shelfList'); hide('shelfEmpty');
+    if (books.length === 0) { show('shelfEmpty'); return; }
+    if (filtered.length === 0) {
+        show('shelfEmpty');
+        $('shelfEmpty').querySelector('.state-title').textContent = '没有匹配的书籍';
+        $('shelfEmpty').querySelector('.state-desc').textContent = '换个关键词或筛选条件试试。';
+        return;
+    }
+    $('shelfEmpty').querySelector('.state-title').textContent = '书架还是空的';
+    $('shelfEmpty').querySelector('.state-desc').textContent = '点下方「扫码添加」对准书背面 ISBN 条码，自动识别书名作者出版社。';
+    show('shelfList');
+    $('shelfList').innerHTML = filtered.map(b => {
+        const st = STATUS_MAP[b.status] || STATUS_MAP.unread;
+        const cover = b.coverData || proxiedCover(b.coverUrl) || '';
+        const img = cover !== '' ? '<img class="thumb" src="' + esc(cover) + '" onerror="this.style.visibility=\'hidden\'">' : '';
+        const lines = [b.author || '作者未设置', b.publisher || '出版社未设置', '位置：' + (b.location || '未设置')];
+            return '<div class="item-row">' + img
+            + '<div class="item-main" onclick="openBookDetail(\'' + b.id + '\')">'
+            + '<div class="item-title-row"><span class="item-name">' + esc(b.title || '未命名') + '</span>'
+            + '<span class="badge badge-brown">' + st.text + '</span></div>'
+            + lines.map(l => '<span class="item-line">' + esc(l) + '</span>').join('')
+            + '</div></div>';
+    }).join('');
+}
+function setStatusFilter(v) { bookStatusFilter = v; renderShelf(); }
+function setLocationFilter(v) { bookLocationFilter = v; renderShelf(); }
+function clearBookSearch() { bookSearchKey = ''; $('bookSearch').value = ''; renderShelf(); }
+
+// ================= 书柜：编辑 =================
+let bookEditorState = { mode: 'create', editingId: null, coverData: '', coverUrl: '' };
+function fillBookSelects(currentCategory, currentLocation, currentStatus) {
+    const cats = CATEGORIES.indexOf(currentCategory) >= 0 || !currentCategory
+        ? CATEGORIES : CATEGORIES.concat([currentCategory]);
+    $('bCategory').innerHTML = '<option value="">未设置</option>' + cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+    $('bCategory').value = currentCategory || '';
+    const locs = allLocations().slice();
+    if (currentLocation && locs.indexOf(currentLocation) < 0) locs.push(currentLocation);
+    $('bLocation').innerHTML = '<option value="">未设置</option>' + locs.map(l => '<option value="' + esc(l) + '">' + esc(l) + '</option>').join('')
+        + '<option value="__ADD__">＋新增位置</option>';
+    $('bLocation').value = currentLocation || '';
+    $('bStatus').value = currentStatus || 'unread';
+}
+function openBookEditor(existing, prefilledIsbn, lookupBook) {
+    bookEditorState = {
+        mode: existing ? 'edit' : 'create',
+        editingId: existing ? existing.id : null,
+        coverData: existing && existing.coverData ? existing.coverData : '',
+        coverUrl: existing && existing.coverUrl ? proxiedCover(existing.coverUrl) : (lookupBook && lookupBook.coverUrl ? lookupBook.coverUrl : '')
+    };
+    $('bookEditorTitle').textContent = existing ? '编辑书籍' : '添加书籍';
+    const b = existing || lookupBook || {};
+    $('bIsbn').value = existing ? (existing.isbn || '') : (prefilledIsbn || (lookupBook ? lookupBook.isbn : '') || '');
+    $('bTitle').value = existing ? (existing.title || '') : (lookupBook ? lookupBook.title : '');
+    $('bSubtitle').value = existing ? (existing.subtitle || '') : (lookupBook ? lookupBook.subtitle : '');
+    $('bAuthor').value = existing ? (existing.author || '') : (lookupBook ? lookupBook.author : '');
+    $('bTranslator').value = existing ? (existing.translator || '') : (lookupBook ? lookupBook.translator : '');
+    $('bPublisher').value = existing ? (existing.publisher || '') : (lookupBook ? lookupBook.publisher : '');
+    $('bPubDate').value = existing ? (existing.pubDate || '') : (lookupBook ? lookupBook.pubDate : '');
+    $('bPages').value = existing && existing.pages ? String(existing.pages) : (lookupBook && lookupBook.pages ? String(lookupBook.pages) : '');
+    $('bPrice').value = existing ? (existing.price || '') : (lookupBook ? lookupBook.price : '');
+    $('bSummary').value = existing ? (existing.summary || '') : (lookupBook ? lookupBook.summary : '');
+    $('bNotes').value = existing ? (existing.notes || '') : '';
+    fillBookSelects(
+        existing ? existing.category : (lookupBook ? lookupBook.category : ''),
+        existing ? existing.location : '',
+        existing ? existing.status : 'unread'
+    );
+    bookEditorState.coverData = existing && existing.coverData ? existing.coverData : '';
+    updateBookCoverPreview();
+    setFormError('bookEditorError', '');
+    openSheet('bookEditorSheet', 'bookEditorMask');
+}
+function updateBookCoverPreview() {
+    const img = $('bookEditorCover');
+    const src = bookEditorState.coverData || bookEditorState.coverUrl || '';
+    if (src !== '') {
+        img.src = src;
+        img.classList.remove('hide');
+        img.onerror = () => img.classList.add('hide');
+    } else { img.classList.add('hide'); }
+}
+function closeBookEditor() {
+    hide('bookEditorSheet'); hide('bookEditorMask');
+    // 编辑器关闭时若封面摄像头还开着，一并关闭
+    if (!$('camSheet').classList.contains('hide')) closeCoverCamera();
+}
+function setFormError(id, msg) { const el = $(id); el.textContent = msg || ''; el.classList.toggle('hide', !msg); }
+function openSheet(sheetId, maskId) { show(sheetId); show(maskId); }
+
+async function saveBook() {
+    const title = $('bTitle').value.trim();
+    if (!title) { setFormError('bookEditorError', '书名不能为空'); return; }
+    const isbn = $('bIsbn').value.trim();
+    const status = $('bStatus').value;
+    let location = $('bLocation').value;
+    if (location === '__ADD__') {
+        const name = (prompt('输入新位置名称（如：阳台书柜、玄关抽屉）') || '').trim();
+        if (!name) { setFormError('bookEditorError', '已取消新增位置，请重新选择位置'); return; }
+        const custom = getLocations();
+        if (custom.indexOf(name) < 0) {
+            if (!lsSet(KEYS.locations, custom.concat([name]))) return;
+        }
+        location = name;
+        // 下拉里补上这个位置
+        const sel = $('bLocation');
+        const opt = document.createElement('option');
+        opt.value = name; opt.textContent = name;
+        sel.insertBefore(opt, sel.options[sel.options.length - 1]);
+        sel.value = name;
+    }
+    const now = new Date().toISOString();
+    const books = getBooks();
+    let coverData = bookEditorState.coverData;
+    let coverUrl = bookEditorState.coverUrl || '';
+    const btn = $('bookSaveBtn'); btn.disabled = true;
+    try {
+        if (state_bookEditingId()) {
+            const idx = books.findIndex(b => b.id === state_bookEditingId());
+            if (idx < 0) { setFormError('bookEditorError', '未找到这本书'); return; }
+            const orig = books[idx];
+            const patch = {
+                isbn, title, subtitle: $('bSubtitle').value.trim(), author: $('bAuthor').value.trim(),
+                translator: $('bTranslator').value.trim(), publisher: $('bPublisher').value.trim(),
+                pubDate: $('bPubDate').value.trim(), edition: '', pages: parseInt($('bPages').value, 10) > 0 ? parseInt($('bPages').value, 10) : null,
+                price: $('bPrice').value.trim(), binding: $('bBinding').value, category: $('bCategory').value,
+                location, status, summary: $('bSummary').value.trim(), notes: $('bNotes').value.trim(),
+                coverData, coverUrl, updatedAt: now
+            };
+            const links = buildLinks(patch.title, patch.isbn);
+            patch.jdUrl = links.jdUrl; patch.wereadUrl = links.wereadUrl;
+            if (status === 'read') { patch.startedAt = orig.startedAt || now; patch.finishedAt = orig.finishedAt || now; }
+            else if (status === 'reading') { patch.startedAt = orig.startedAt || now; patch.finishedAt = null; }
+            else { patch.startedAt = null; patch.finishedAt = null; }
+            books[idx] = Object.assign({}, orig, patch);
+        } else {
+            const patch = {
+                id: uid(), isbn, title, subtitle: $('bSubtitle').value.trim(), author: $('bAuthor').value.trim(),
+                translator: $('bTranslator').value.trim(), publisher: $('bPublisher').value.trim(),
+                pubDate: $('bPubDate').value.trim(), edition: '', pages: parseInt($('bPages').value, 10) > 0 ? parseInt($('bPages').value, 10) : null,
+                price: $('bPrice').value.trim(), binding: $('bBinding').value, category: $('bCategory').value,
+                location, status, summary: $('bSummary').value.trim(), notes: $('bNotes').value.trim(),
+                coverData, coverUrl, source: bookEditorState.lookupDone ? 'scan' : 'manual', createdAt: now, updatedAt: now
+            };
+            const links = buildLinks(patch.title, patch.isbn);
+            patch.jdUrl = links.jdUrl; patch.wereadUrl = links.wereadUrl;
+            if (status === 'read') { patch.startedAt = now; patch.finishedAt = now; }
+            else if (status === 'reading') { patch.startedAt = now; patch.finishedAt = null; }
+            else { patch.startedAt = null; patch.finishedAt = null; }
+            books.unshift(patch);
+        }
+        if (!setBooks(books)) return;
+        closeBookEditor();
+        toast('已保存');
+        renderShelf();
+        refreshHomeCounts();
+    } finally { btn.disabled = false; }
+}
+function state_bookEditingId() { return bookEditorState.mode === 'edit' ? bookEditorState.editingId : null; }
+function buildLinks(title, isbn) {
+    const kw = encodeURIComponent(title || isbn || '');
+    return {
+        jdUrl: 'https://search.jd.com/Search?keyword=' + kw + '&enc=utf-8',
+        wereadUrl: 'https://weread.qq.com/web/search/books?keyword=' + kw
+    };
+}
+function updateBookEditorLookup(msg, state) {
+    $('bookLookupMsg').textContent = msg || '';
+    $('bookLookupMsg').classList.toggle('hide', !msg);
+    bookEditorState.lookupDone = state === 'done';
+}
+
+// 豆瓣系封面有防盗链，统一经代理中转；其他图床直连
+function proxiedCover(url) {
+    if (!url || url.indexOf('data:') === 0 || url.indexOf('/cover?u=') !== -1) return url;
+    try {
+        const u = new URL(url);
+        const hot = ['ddimg.cn', 'doubanio.com', 'douban.com'];
+        const needs = hot.some(h => u.hostname === h || u.hostname.endsWith('.' + h));
+        return needs ? 'https://wbapp-8k14zmnokdf63gu9r2rfh7.app.workbuddy.host/cover?u=' + encodeURIComponent(u.href) + '&sharecode=' + ISBN_PROXY_SHARECODE : url;
+    } catch (e) { return url; }
+}
+
+// ISBN 识别（独立版：豆瓣代理 → OpenLibrary 静默兜底）
+async function isbnLookup(isbn) {
+    const trimmed = String(isbn || '').replace(/[^\dXx]/g, '').toUpperCase();
+    if (!/^(97[89]\d{10}|\d{9}[\dX])$/.test(trimmed)) return { found: false, reason: 'invalid' };
+    let proxyMsg = '';
+    try {
+        const res = await fetch(ISBN_PROXY + encodeURIComponent(trimmed) + '&sharecode=' + ISBN_PROXY_SHARECODE, { signal: AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined });
+        if (res.ok) {
+            const body = await res.json();
+            if (body && body.found === true && body.book && body.book.title) {
+                const b = body.book;
+                let price = String(b.price || '').trim();
+                if (price && price.indexOf('元') < 0 && isFinite(parseFloat(price))) price = price + '元';
+                let coverUrl = String(b.coverUrl || '').trim();
+                if (coverUrl.indexOf('//') === 0) coverUrl = 'https:' + coverUrl;
+                coverUrl = proxiedCover(coverUrl);
+                return {
+                    found: true,
+                    book: {
+                        isbn: String(b.isbn || trimmed).trim(),
+                        title: String(b.title || '').trim(),
+                        subtitle: String(b.subtitle || '').trim(),
+                        author: String(b.author || '').trim(),
+                        translator: String(b.translator || '').trim(),
+                        publisher: String(b.publisher || '').trim(),
+                        pubDate: String(b.pubDate || '').trim(),
+                        pages: parseInt(b.pages, 10) > 0 ? parseInt(b.pages, 10) : null,
+                        price, binding: String(b.binding || '').trim(),
+                        category: CATEGORIES.indexOf(b.category) >= 0 ? b.category : '',
+                        summary: String(b.summary || '').slice(0, 80),
+                        coverUrl
+                    }
+                };
+            }
+            if (body && typeof body.msg === 'string' && body.msg !== '') proxyMsg = body.msg;
+        }
+    } catch (e) { /* 落到 OpenLibrary */ }
+    try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch('https://openlibrary.org/isbn/' + encodeURIComponent(trimmed) + '.json', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!res.ok) return { found: false, reason: 'not-found' };
+        const data = await res.json();
+        if (!data || !data.title) return { found: false, reason: 'not-found', message: proxyMsg };
+        let description = data.description || '';
+        if (description && typeof description === 'object') description = description.value || '';
+        const covers = Array.isArray(data.covers) ? data.covers.filter(c => typeof c === 'number' && c > 0) : [];
+        return {
+            found: true,
+            book: {
+                isbn: trimmed,
+                title: String(data.title || '').trim(),
+                subtitle: String(data.subtitle || '').trim(),
+                author: Array.isArray(data.authors) && data.authors.length ? '' : '',
+                translator: '',
+                publisher: Array.isArray(data.publishers) ? data.publishers.join('、') : '',
+                pubDate: String(data.publish_date || '').trim(),
+                pages: parseInt(data.number_of_pages, 10) > 0 ? parseInt(data.number_of_pages, 10) : null,
+                price: '', binding: '', category: '',
+                summary: String(description).slice(0, 60),
+                coverUrl: covers.length > 0 ? 'https://covers.openlibrary.org/b/id/' + covers[0] + '-L.jpg' : ''
+            }
+        };
+    } catch (e) {
+        return { found: false, reason: 'not-found', message: proxyMsg };
+    }
+}
+function applyLookupToForm(book) {
+    $('bTitle').value = book.title;
+    $('bSubtitle').value = book.subtitle;
+    $('bAuthor').value = book.author;
+    $('bTranslator').value = book.translator;
+    $('bPublisher').value = book.publisher;
+    $('bPubDate').value = book.pubDate;
+    $('bPages').value = book.pages ? String(book.pages) : '';
+    $('bPrice').value = book.price;
+    if (book.binding === '平装' || book.binding === '精装') $('bBinding').value = book.binding;
+    if (book.category) {
+        fillBookSelects(book.category, $('bLocation').value !== '__ADD__' ? $('bLocation').value : '', $('bStatus').value);
+        $('bCategory').value = book.category;
+    }
+    $('bSummary').value = book.summary;
+    bookEditorState.coverUrl = proxiedCover(book.coverUrl || '') || bookEditorState.coverUrl;
+    updateBookCoverPreview();
+}
+async function runIsbnLookup(isbn) {
+    const btn = $('bookLookupBtn');
+    btn.textContent = '识别中…';
+    updateBookEditorLookup('正在识别书籍信息（书目库 → 开放书目库，约需数秒）…', 'loading');
+    const res = await isbnLookup(isbn);
+    btn.textContent = '识别此 ISBN';
+    // 编辑器已关闭或已切换编辑对象时不回填
+    if ($('bookEditorSheet').classList.contains('hide') || bookEditorState.mode !== 'create' || $('bIsbn').value.trim().toUpperCase() !== isbn.toUpperCase()) return;
+    if (res.found) {
+        applyLookupToForm(res.book);
+        updateBookEditorLookup('已自动识别，请核对无误后保存', 'done');
+    } else if (res.reason === 'invalid') {
+        updateBookEditorLookup('ISBN 格式不正确（应为 10 或 13 位）', '');
+    } else {
+        const m = res.message || '';
+        const rateLimited = m.indexOf('限流') !== -1 || m.indexOf('403') !== -1 || m.indexOf('冷却') !== -1;
+        updateBookEditorLookup(rateLimited ? '书目源限流冷却中，几分钟后重新扫码即可识别；也可以直接手动填写' : '未识别到该书，请手动填写下方信息', '');
+    }
+}
+async function bookLookupClick() {
+    const isbn = $('bIsbn').value.trim();
+    if (!isbn) { toast('请先填写或扫码 ISBN'); return; }
+    runIsbnLookup(isbn);
+}
+$('bookLookupBtn').addEventListener('click', bookLookupClick);
+
+// 封面拍照/相册 → 压缩 base64
+function handleCoverFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const maxSide = 320;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const data = canvas.toDataURL('image/jpeg', 0.62);
+            bookEditorState.coverData = data;
+            updateBookCoverPreview();
+            $('bookCoverRemove').textContent = '已选封面 · 移除';
+        };
+        img.onerror = () => toast('图片读取失败');
+        img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+}
+$('bookCoverAlbum').addEventListener('change', handleCoverFile);
+$('bookCoverRemove').addEventListener('click', () => {
+    bookEditorState.coverData = '';
+    bookEditorState.coverUrl = '';
+    updateBookCoverPreview();
+    $('bookCoverRemove').textContent = '移除';
+});
+
+// ================= 书柜：详情 =================
+let detailBookId = null;
+function openBookDetail(id) {
+    const book = getBooks().find(b => b.id === id);
+    if (!book) { toast('记录不存在'); return; }
+    detailBookId = id;
+    renderBookDetail();
+    openSheet('bookDetailSheet', 'bookDetailMask');
+}
+function renderBookDetail() {
+    const book = getBooks().find(b => b.id === detailBookId);
+    if (!book) { closeBookDetail(); return; }
+    const st = STATUS_MAP[book.status] || STATUS_MAP.unread;
+    const cover = book.coverData || proxiedCover(book.coverUrl) || '';
+    const rows = [
+        ['副标题', book.subtitle], ['作者', book.author], ['译者', book.translator],
+        ['出版社', book.publisher], ['出版日期', book.pubDate], ['版次', book.edition],
+        ['页数', book.pages === null || book.pages === undefined ? '' : String(book.pages)],
+        ['定价', book.price], ['装帧', book.binding], ['ISBN', book.isbn],
+        ['分类', book.category], ['存放位置', book.location],
+        ['入库时间', book.createdAt ? formatDate(book.createdAt) : ''],
+        ['开始阅读', book.startedAt ? formatDate(book.startedAt) : ''],
+        ['读完时间', book.finishedAt ? formatDate(book.finishedAt) : ''],
+        ['简介', book.summary], ['备注', book.notes]
+    ].filter(r => r[1]);
+    const statusOpts = STATUS_ORDER.map(k =>
+        '<div class="status-opt ' + (k === book.status ? 'active' : '') + '" onclick="setDetailStatus(\'' + k + '\')">' + STATUS_MAP[k].text + '</div>').join('');
+    const locOpts = allLocations().map(l =>
+        '<span class="chip ' + (book.location === l ? 'active' : '') + '" onclick="setDetailLocation(\'' + esc(l) + '\')">' + esc(l) + '</span>').join('');
+    const custom = getLocations().filter(l => allLocations().indexOf(l) < 0);
+    const addLocChip = custom.length ? '' : '<span class="chip" onclick="addLocationPrompt()">＋新增位置</span>';
+    $('bookDetailBody').innerHTML =
+        '<div class="detail-head">'
+        + (cover !== '' ? '<img class="detail-cover" src="' + esc(cover) + '" onerror="this.style.display=\'none\'">' : '')
+        + '<div class="detail-info"><div class="detail-name">' + esc(book.title || '未命名') + '</div>'
+        + '<div class="detail-author">' + esc([book.author, book.publisher].filter(Boolean).join(' · ') || '信息未补全') + '</div>'
+        + '<div class="detail-badges"><span class="badge badge-brown">' + st.text + '</span>'
+        + (book.category ? '<span class="badge badge-blue">' + esc(book.category) + '</span>' : '')
+        + (book.location ? '<span class="badge badge-gray">📍' + esc(book.location) + '</span>' : '') + '</div>'
+        + '</div></div>'
+        + '<div class="status-row">' + statusOpts + '</div>'
+        + '<div class="field"><div class="label">存放位置</div><div class="chips" style="margin-bottom:0;">' + locOpts + addLocChip + '</div></div>'
+        + '<div class="field-rows">' + rows.map(r => '<div class="field-row"><span class="fr-label">' + r[0] + '</span><span class="fr-value">' + esc(r[1]) + '</span></div>').join('') + '</div>'
+        + '<div class="field"><div class="label">在线阅读 / 购买</div><div class="card" style="padding:2px 14px;">'
+        + '<div class="link-line"><span>微信读书（复制搜索链接）</span><span class="link-btn" onclick="copyLink(\'' + esc(book.wereadUrl || '') + '\')">复制</span></div>'
+        + '<div class="link-line"><span>京东（复制搜索链接）</span><span class="link-btn" onclick="copyLink(\'' + esc(book.jdUrl || '') + '\')">复制</span></div>'
+        + '</div></div>'
+        + '<div class="detail-actions">'
+        + '<button class="btn ghost" onclick="editFromDetail()">编辑</button>'
+        + '<button class="btn danger" onclick="deleteFromDetail()">删除</button>'
+        + '</div>';
+}
+function setDetailStatus(status) {
+    const books = getBooks();
+    const book = books.find(b => b.id === detailBookId);
+    if (!book || book.status === status) return;
+    const now = new Date().toISOString();
+    book.status = status;
+    if (status === 'read') { book.startedAt = book.startedAt || now; book.finishedAt = book.finishedAt || now; }
+    else if (status === 'reading') { book.startedAt = book.startedAt || now; book.finishedAt = null; }
+    else { book.startedAt = null; book.finishedAt = null; }
+    book.updatedAt = now;
+    setBooks(books);
+    toast('已更新为' + STATUS_MAP[status].text);
+    renderBookDetail(); renderShelf(); refreshHomeCounts();
+}
+function setDetailLocation(loc) {
+    const books = getBooks();
+    const book = books.find(b => b.id === detailBookId);
+    if (!book) return;
+    book.location = loc; book.updatedAt = new Date().toISOString();
+    setBooks(books);
+    toast('位置已更新');
+    renderBookDetail(); renderShelf();
+}
+function copyLink(url) {
+    if (!url) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => toast('链接已复制'), () => toast(url));
+    } else { toast(url); }
+}
+function editFromDetail() {
+    const book = getBooks().find(b => b.id === detailBookId);
+    closeBookDetail();
+    if (book) openBookEditor(book);
+}
+function deleteFromDetail() {
+    const book = getBooks().find(b => b.id === detailBookId);
+    if (!book) return;
+    if (!confirm('确定从书架删除《' + (book.title || '') + '》吗？删除后不可恢复。')) return;
+    setBooks(getBooks().filter(b => b.id !== detailBookId));
+    closeBookDetail();
+    toast('已删除');
+    renderShelf(); refreshHomeCounts();
+}
+function closeBookDetail() { hide('bookDetailSheet'); hide('bookDetailMask'); }
+function addLocationPrompt() {
+    const name = (prompt('输入新位置名称（如：阳台书柜、玄关抽屉）') || '').trim();
+    if (!name) return;
+    const custom = getLocations();
+    if (custom.indexOf(name) >= 0 || DEFAULT_LOCATIONS.indexOf(name) >= 0) { toast('该位置已存在'); return; }
+    lsSet(KEYS.locations, custom.concat([name]));
+    toast('已添加位置');
+    renderMine();
+}
+
+// ================= 书柜：统计 =================
+function renderStats() {
+    const books = getBooks();
+    const year = new Date().getFullYear();
+    const readBooks = books.filter(b => b.status === 'read');
+    const yearRead = readBooks.filter(b => b.finishedAt && String(b.finishedAt).slice(0, 4) === String(year));
+    $('stYearLabel').textContent = year + ' 年读完';
+    $('stTotal').textContent = books.length;
+    $('stReading').textContent = books.filter(b => b.status === 'reading').length;
+    $('stYearRead').textContent = yearRead.length;
+    const groupCount = (key, fallback) => {
+        const map = {};
+        books.forEach(b => { const k = b[key] || fallback; map[k] = (map[k] || 0) + 1; });
+        return Object.keys(map).map(n => ({ n, c: map[n] })).sort((a, b) => b.c - a.c);
+    };
+    const bars = items => items.map(it =>
+        '<div class="bar-row"><div class="bar-label"><span>' + esc(it.n) + '</span><span>' + it.c + ' 本 · ' + it.p + '%</span></div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + it.w + '%"></div></div></div>').join('');
+    const withP = items => {
+        const total = items.reduce((s, i) => s + i.c, 0) || 1;
+        return items.map(i => Object.assign({}, i, { p: Math.round(i.c * 100 / total), w: Math.max(4, Math.round(i.c * 100 / total)) }));
+    };
+    $('stStatusBars').innerHTML = bars(withP(STATUS_ORDER.map(k => ({ n: STATUS_MAP[k].text, c: books.filter(b => b.status === k).length })).filter(i => i.c > 0)));
+    $('stCategoryBars').innerHTML = bars(withP(groupCount('category', '未分类')));
+    $('stLocationBars').innerHTML = bars(withP(groupCount('location', '未设置')));
+    const recent = readBooks.filter(b => b.finishedAt).sort((a, b) => String(b.finishedAt).localeCompare(String(a.finishedAt))).slice(0, 5);
+    $('stRecent').innerHTML = recent.length === 0 ? '<span class="hint" style="margin-top:0;">还没有读完的书，加油。</span>'
+        : recent.map(b => '<div class="item-row" style="padding:8px 0;"><div class="item-main"><span class="item-name" style="font-size:13px;">' + esc(b.title) + '</span><span class="item-line">' + formatDate(b.finishedAt) + ' 读完</span></div></div>').join('');
+}
+
+// ================= 书柜：我的 =================
+function renderMine() {
+    const custom = getLocations();
+    const all = allLocations();
+    $('locRows').innerHTML = all.map(name =>
+        '<div class="loc-row"><span>' + esc(name) + (custom.indexOf(name) >= 0 ? ' <span class="badge badge-brown">自定义</span>' : '') + '</span>'
+        + (custom.indexOf(name) >= 0 ? '<span class="loc-del" onclick="removeLocation(\'' + esc(name) + '\')">删除</span>' : '')
+        + '</div>').join('');
+    let bytes = 0;
+    Object.keys(localStorage).forEach(k => { if (k.indexOf('dushu_') === 0) bytes += (localStorage.getItem(k) || '').length * 2; });
+    const quota = 5 * 1024 * 1024;
+    const pct = Math.min(100, Math.round(bytes * 100 / quota));
+    $('usageFill').style.width = pct + '%';
+    $('usageText').textContent = '已用约 ' + Math.round(bytes / 1024) + ' KB（配额约 5 MB）。书籍数量 ' + getBooks().length + '，药品数量 ' + getMeds().length + '。';
+}
+function removeLocation(name) {
+    if (!confirm('删除自定义位置「' + name + '」？已有书籍的位置标注不会被删除，但下拉选项中将不再出现。')) return;
+    lsSet(KEYS.locations, getLocations().filter(l => l !== name));
+    toast('已删除');
+    renderMine();
+}
+function exportBooks() {
+    const books = getBooks();
+    if (books.length === 0) { toast('书架是空的，没有可导出的书'); return; }
+    const payload = { app: 'reading-and-health', version: 1, exportedAt: new Date().toISOString(), includeStatus: true, books: books.map(b => ({
+        isbn: b.isbn || '', title: b.title || '', subtitle: b.subtitle || '', author: b.author || '',
+        translator: b.translator || '', publisher: b.publisher || '', pub_date: b.pubDate || '',
+        edition: b.edition || '', pages: b.pages || null, price: b.price || '', binding: b.binding || '',
+        category: b.category || '', location: b.location || '', cover_url: b.coverUrl || '',
+        summary: b.summary || '', notes: b.notes || '', status: b.status || 'unread',
+        started_at: b.startedAt || null, finished_at: b.finishedAt || null
+    })) };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '书库导出-' + todayString() + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('导出文件已生成');
+}
+$('importFile').addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        let parsed;
+        try { parsed = JSON.parse(String(reader.result)); } catch (e) { toast('文件格式不正确'); return; }
+        if (!parsed || !Array.isArray(parsed.books)) { toast('不是有效的书库导出文件'); return; }
+        let applyStatus = false;
+        if (parsed.includeStatus) applyStatus = confirm('该文件包含阅读状态。是否连同已读/在读标记一起导入？点「取消」则全部按未读导入。');
+        const books = getBooks();
+        const existing = {};
+        books.forEach(b => { if (b.isbn) existing[String(b.isbn).trim()] = true; });
+        let imported = 0, skipped = 0;
+        parsed.books.forEach(item => {
+            if (!item || !String(item.title || '').trim()) { skipped += 1; return; }
+            const isbn = String(item.isbn || '').trim();
+            if (isbn && existing[isbn]) { skipped += 1; return; }
+            if (isbn) existing[isbn] = true;
+            const now = new Date().toISOString();
+            const links = buildLinks(String(item.title).trim(), isbn);
+            books.push({
+                id: uid(), isbn, title: String(item.title).trim(),
+                subtitle: String(item.subtitle || '').trim(), author: String(item.author || '').trim(),
+                translator: String(item.translator || '').trim(), publisher: String(item.publisher || '').trim(),
+                pubDate: String(item.pub_date || '').trim(), edition: String(item.edition || '').trim(),
+                pages: parseInt(item.pages, 10) > 0 ? parseInt(item.pages, 10) : null,
+                price: String(item.price || '').trim(), binding: String(item.binding || '').trim(),
+                category: String(item.category || '').trim(), location: String(item.location || '').trim(),
+                status: applyStatus && ['unread', 'reading', 'read'].indexOf(item.status) >= 0 ? item.status : 'unread',
+                startedAt: applyStatus ? (item.started_at || null) : null,
+                finishedAt: applyStatus ? (item.finished_at || null) : null,
+                coverData: '', coverUrl: String(item.cover_url || '').trim(),
+                summary: String(item.summary || '').trim(), notes: String(item.notes || '').trim(),
+                source: 'import', createdAt: now, updatedAt: now
+            });
+            imported += 1;
+        });
+        if (!setBooks(books)) return;
+        toast('导入完成：新增 ' + imported + ' 本，跳过 ' + skipped + ' 本');
+        renderMine(); refreshHomeCounts();
+    };
+    reader.readAsText(file, 'utf8');
+    event.target.value = '';
+});
+
+// ================= 药箱 =================
+let medSearchKey = '';
+function filteredMeds() {
+    const key = medSearchKey.trim().toLowerCase();
+    return getMeds().filter(m => {
+        if (!key) return true;
+        const hay = [m.name, m.location, m.note, m.barcode].map(v => typeof v === 'string' ? v.toLowerCase() : '').join(' ');
+        return hay.indexOf(key) !== -1;
+    }).sort((a, b) => String(a.expiryDate || '9999').localeCompare(String(b.expiryDate || '9999')));
+}
+function renderMeds() {
+    const meds = getMeds();
+    let expiring = 0, expired = 0;
+    meds.forEach(m => {
+        const d = diffDays(m.expiryDate);
+        if (d !== null) { if (d < 0) expired += 1; else if (d <= 30) expiring += 1; }
+    });
+    $('medTotal').textContent = meds.length;
+    $('medExpiring').textContent = expiring;
+    $('medExpired').textContent = expired;
+    $('medSearchClear').classList.toggle('hide', medSearchKey === '');
+    const filtered = filteredMeds();
+    hide('medList'); hide('medEmpty');
+    if (meds.length === 0) { show('medEmpty'); return; }
+    if (filtered.length === 0) {
+        show('medEmpty');
+        $('medEmpty').querySelector('.state-title').textContent = '没有匹配的药品';
+        $('medEmpty').querySelector('.state-desc').textContent = '换个关键词试试，或清空搜索查看全部。';
+        return;
+    }
+    $('medEmpty').querySelector('.state-title').textContent = '药箱还是空的';
+    $('medEmpty').querySelector('.state-desc').textContent = '点下方「扫码录入」对着药盒条码扫一下，自动带出药品名称与图片；没有条码的药可以手动录入。';
+    show('medList');
+    $('medList').innerHTML = filtered.map(m => {
+        const st = statusOf(m.expiryDate);
+        const qty = typeof m.quantity === 'number' && isFinite(m.quantity) ? m.quantity : 1;
+        const unit = typeof m.unit === 'string' && m.unit !== '' ? m.unit : '盒';
+        const img = typeof m.imageUrl === 'string' && m.imageUrl !== '' ? '<img class="med-thumb" src="' + esc(m.imageUrl) + '" onerror="this.style.visibility=\'hidden\'">' : '';
+        const lines = [expiryText(m.expiryDate) + ' · 剩 ' + qty + ' ' + unit];
+        if (m.brand) lines.push('品牌：' + m.brand);
+        if (m.location) lines.push('存放在 ' + m.location);
+        if (m.note) lines.push('备注：' + m.note);
+        return '<div class="item-row">' + img
+            + '<div class="item-main" onclick="openMedEditorById(' + m.id + ')">'
+            + '<div class="item-title-row"><span class="item-name">' + esc(m.name || '未命名药品') + '</span>'
+            + '<span class="badge badge-' + st.tone + '">' + st.text + '</span></div>'
+            + lines.map(l => '<span class="item-line">' + esc(l) + '</span>').join('')
+            + '</div>'
+            + '<button class="del-btn" onclick="removeMed(' + m.id + ')">删除</button>'
+            + '</div>';
+    }).join('');
+}
+function clearMedSearch() { medSearchKey = ''; $('medSearch').value = ''; renderMeds(); }
+function renderExpiring() {
+    const meds = getMeds();
+    const expired = [], danger = [], soon = [];
+    meds.forEach(m => {
+        const diff = diffDays(m.expiryDate);
+        if (diff === null) return;
+        const st = statusOf(m.expiryDate);
+        const qty = typeof m.quantity === 'number' ? m.quantity : 1;
+        const unit = typeof m.unit === 'string' && m.unit !== '' ? m.unit : '盒';
+        const detail = [expiryText(m.expiryDate), '剩 ' + qty + ' ' + unit,
+            m.location ? '存放在 ' + m.location : '', m.note || ''].filter(p => p !== '').join('；');
+        const view = { name: m.name || '未命名药品', text: st.text, tone: st.tone, detail };
+        if (diff < 0) expired.push(view);
+        else if (diff <= 7) danger.push(view);
+        else if (diff <= 30) soon.push(view);
+    });
+    const groups = [];
+    if (expired.length) groups.push({ title: '已过期，不要再服用', tone: 'red', items: expired });
+    if (danger.length) groups.push({ title: '7 天内到期，优先处理', tone: 'orange', items: danger });
+    if (soon.length) groups.push({ title: '30 天内到期，留意采购', tone: 'yellow', items: soon });
+    $('expGroups').innerHTML = groups.map(g =>
+        '<div class="warn-group"><div class="group-head"><span class="badge badge-' + g.tone + '">' + g.items.length + ' 种</span>'
+        + '<span class="group-title">' + g.title + '</span></div>'
+        + g.items.map(m => '<div class="warn-item"><div><div class="warn-name">' + esc(m.name) + '</div>'
+            + '<div class="warn-detail">' + esc(m.detail) + '</div></div>'
+            + '<span class="badge badge-' + m.tone + '">' + m.text + '</span></div>').join('')
+        + '</div>').join('');
+    const hasItems = meds.length > 0;
+    const anyWarn = groups.length > 0;
+    $('expAllGood').classList.toggle('hide', !(hasItems && !anyWarn));
+    $('expEmpty').classList.toggle('hide', hasItems);
+}
+
+// ---------- 药品编辑 ----------
+let medEditorState = { mode: 'create', editingId: null, barcode: '', imageUrl: '' };
+function fillUnits(current) {
+    const sel = $('mUnit');
+    sel.innerHTML = UNITS.map(u => '<option value="' + u + '">' + u + '</option>').join('');
+    sel.value = UNITS.indexOf(current) !== -1 ? current : '盒';
+}
+// 有效期三下拉（WebView 的 type=date 不可靠；选项用 DOM API 构建，兼容 MIUI 等定制 WebView）
+function makeOption(value, text) {
+    const o = document.createElement('option');
+    o.value = String(value); o.textContent = text;
+    return o;
+}
+function clearSelect(sel) { while (sel.options.length > 0) sel.remove(0); }
+function selectHas(sel, value) {
+    for (let i = 0; i < sel.options.length; i++) { if (sel.options[i].value === String(value)) return true; }
+    return false;
+}
+function fillExpSelects(dateStr) {
+    const now = new Date();
+    let y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    if (DATE_RE.test(dateStr)) {
+        const p = dateStr.split('-');
+        y = Number(p[0]); m = Number(p[1]); d = Number(p[2]);
+    }
+    const ySel = $('mExpY'), mSel = $('mExpM'), dSel = $('mExpD');
+    clearSelect(ySel);
+    for (let yy = now.getFullYear() - 8; yy <= now.getFullYear() + 12; yy++) ySel.add(makeOption(yy, yy + '年'));
+    if (!selectHas(ySel, y)) ySel.add(makeOption(y, y + '年'));
+    ySel.value = String(y);
+    clearSelect(mSel);
+    for (let mm = 1; mm <= 12; mm++) mSel.add(makeOption(mm, mm + '月'));
+    mSel.value = String(m);
+    fillMedDays(y, m);
+    if (!selectHas(dSel, d)) dSel.value = '1';
+}
+function fillMedDays(y, m) {
+    const dSel = $('mExpD');
+    const dim = new Date(y, m, 0).getDate();
+    const prev = dSel.value;
+    clearSelect(dSel);
+    for (let dd = 1; dd <= dim; dd++) dSel.add(makeOption(dd, dd + '日'));
+    dSel.value = selectHas(dSel, prev) ? prev : '1';
+}
+function currentExpiryValue() {
+    const y = $('mExpY').value, m = Number($('mExpM').value), d = Number($('mExpD').value);
+    if (!y || !m || !d) return '';
+    return y + '-' + pad(m) + '-' + pad(d);
+}
+$('mExpY').addEventListener('change', () => fillMedDays(Number($('mExpY').value), Number($('mExpM').value)));
+$('mExpM').addEventListener('change', () => fillMedDays(Number($('mExpY').value), Number($('mExpM').value)));
+function openMedEditor(existing, drug, barcode) {
+    medEditorState = {
+        mode: existing ? 'edit' : 'create',
+        editingId: existing ? existing.id : null,
+        barcode: existing ? (existing.barcode || '') : (barcode || ''),
+        imageUrl: existing ? (existing.imageUrl || '') : (drug && drug.imageUrl ? drug.imageUrl : '')
+    };
+    $('medEditorTitle').textContent = existing ? '编辑药品' : '录入药品';
+    $('medEditorBarcode').textContent = medEditorState.barcode !== '' ? '条码 ' + medEditorState.barcode + '（已自动识别）' : '';
+    const b = existing || drug || {};
+    $('mName').value = existing ? (existing.name || '') : (drug ? drug.name : '');
+    $('mBrand').value = existing ? (existing.brand || '') : (drug ? drug.brand : '');
+    $('mManufacturer').value = existing ? (existing.manufacturer || '') : (drug ? drug.manufacturer : '');
+    fillExpSelects(existing && DATE_RE.test(existing.expiryDate) ? existing.expiryDate : '');
+    $('mQuantity').value = String(existing && typeof existing.quantity === 'number' ? existing.quantity : 1);
+    fillUnits(existing ? existing.unit : '盒');
+    $('mLocation').value = existing ? (existing.location || '') : '';
+    $('mNote').value = existing ? (existing.note || '') : (drug && drug.spec ? '规格：' + drug.spec : '');
+    setFormError('medEditorError', '');
+    updateMedImage();
+    openSheet('medEditorSheet', 'medEditorMask');
+}
+function updateMedImage() {
+    const img = $('medEditorImage');
+    if (medEditorState.imageUrl !== '') {
+        img.src = medEditorState.imageUrl;
+        img.classList.remove('hide');
+        img.onerror = () => img.classList.add('hide');
+    } else { img.classList.add('hide'); }
+}
+function openMedEditorById(id) {
+    const med = getMeds().find(m => m.id === id);
+    if (!med) { toast('记录不存在'); return; }
+    openMedEditor(med);
+}
+function closeMedEditor() { hide('medEditorSheet'); hide('medEditorMask'); }
+async function saveMedicine() {
+    const name = $('mName').value.trim();
+    const expiry = currentExpiryValue();
+    if (!name) { setFormError('medEditorError', '请填写药品名称'); return; }
+    if (!isValidDate(expiry)) { setFormError('medEditorError', '请选择完整的有效期年月日'); return; }
+    const qtyRaw = parseFloat($('mQuantity').value);
+    const quantity = isFinite(qtyRaw) ? Math.max(0, Math.round(qtyRaw)) : 1;
+    const now = new Date().toISOString();
+    const meds = getMeds();
+    const btn = $('medSaveBtn'); btn.disabled = true;
+    try {
+        if (medEditorState.mode === 'edit') {
+            const med = meds.find(m => m.id === medEditorState.editingId);
+            if (!med) { setFormError('medEditorError', '记录不存在'); return; }
+            Object.assign(med, {
+                name, barcode: medEditorState.barcode || med.barcode || null,
+                brand: $('mBrand').value.trim(), manufacturer: $('mManufacturer').value.trim(),
+                imageUrl: medEditorState.imageUrl, expiryDate: expiry, quantity,
+                unit: $('mUnit').value || '盒', location: $('mLocation').value.trim(),
+                note: $('mNote').value.trim(), updatedAt: now
+            });
+        } else {
+            meds.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000), name,
+                barcode: medEditorState.barcode || null,
+                brand: $('mBrand').value.trim(), manufacturer: $('mManufacturer').value.trim(),
+                imageUrl: medEditorState.imageUrl, expiryDate: expiry, quantity,
+                unit: $('mUnit').value || '盒', location: $('mLocation').value.trim(),
+                note: $('mNote').value.trim(), createdAt: now, updatedAt: now
+            });
+        }
+        if (!setMeds(meds)) return;
+        closeMedEditor();
+        toast(medEditorState.mode === 'edit' ? '已更新' : '已录入');
+        renderMeds(); refreshHomeCounts();
+    } finally { btn.disabled = false; }
+}
+function removeMed(id) {
+    const med = getMeds().find(m => m.id === id);
+    if (!med) return;
+    if (!confirm('删除「' + (med.name || '这条药品') + '」？删除后不可恢复。')) return;
+    setMeds(getMeds().filter(m => m.id !== id));
+    toast('已删除');
+    renderMeds(); refreshHomeCounts();
+}
+
+// ---------- 条码库（药品） ----------
+function drugCacheRead() {
+    try {
+        const v = JSON.parse(localStorage.getItem(KEYS.drugCache) || '{}');
+        return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch (e) { return {}; }
+}
+function drugCacheWrite(code, info) {
+    try {
+        const cache = drugCacheRead();
+        const keys = Object.keys(cache);
+        if (keys.length >= 60) delete cache[keys[0]];
+        cache[code] = info;
+        localStorage.setItem(KEYS.drugCache, JSON.stringify(cache));
+    } catch (e) { /* 忽略 */ }
+}
+async function lookupDrugBarcode(code) {
+    const trimmed = String(code || '').trim();
+    if (!/^\d{8,14}$/.test(trimmed)) return { found: false, reason: 'invalid' };
+    const cached = drugCacheRead()[trimmed];
+    if (cached && typeof cached === 'object' && cached.name) return { found: true, drug: cached };
+    const t = v => typeof v === 'string' ? v : '';
+    let drug = null;
+    try {
+        const res = await fetch(DRUGDB_HOST + '/api/barcode-gs1?code=' + trimmed);
+        if (res.ok) {
+            const raw = await res.json();
+            const data = raw && typeof raw.data === 'object' ? raw.data : null;
+            if (data && data.found === true) {
+                const images = Array.isArray(data.images) ? data.images : [];
+                const imageUrl = images.filter(u => typeof u === 'string' && u !== '')[0] || '';
+                drug = { name: t(data.name), brand: t(data.brand), manufacturer: t(data.manufacturer), spec: t(data.specification), imageUrl };
+            }
+        }
+    } catch (e) { drug = null; }
+    if (!drug) {
+        try {
+            const res = await fetch(DRUGDB_HOST + '/api/barcode-lookup?barcode=' + trimmed);
+            if (res.ok) {
+                const raw = await res.json();
+                const data = raw && typeof raw.data === 'object' ? raw.data : null;
+                if (data && data.found === true) drug = { name: t(data.name), brand: t(data.brand), manufacturer: t(data.manufacturer), spec: t(data.spec), imageUrl: '' };
+            }
+        } catch (e) { drug = null; }
+    }
+    if (drug && drug.name) { drugCacheWrite(trimmed, drug); return { found: true, drug }; }
+    return { found: false, reason: drug === null ? 'error' : 'not-found' };
+}
+
+// ---------- 封面拍摄（页内调摄像头，APK 与浏览器行为一致） ----------
+let coverStream = null;
+async function openCoverCamera() {
+    openSheet('camSheet', 'camMask');
+    $('coverCamTip').textContent = '正在打开摄像头…';
+    try {
+        coverStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = $('coverVideo');
+        video.srcObject = coverStream;
+        await video.play();
+        $('coverCamTip').textContent = '把书封对准取景框，点「拍摄并使用」';
+    } catch (e) {
+        $('coverCamTip').textContent = '无法打开摄像头（检查权限），请改用「选照片」';
+    }
+}
+function closeCoverCamera() {
+    hide('camSheet'); hide('camMask');
+    if (coverStream) { coverStream.getTracks().forEach(t => t.stop()); coverStream = null; }
+}
+function shootCover() {
+    const video = $('coverVideo');
+    if (!coverStream || !video.videoWidth) { toast('摄像头还没准备好'); return; }
+    // 取画面中央 3:4 区域（与预览框一致，所见即所得），输出 480x640
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const target = 3 / 4;
+    let cw, ch;
+    if (vw / vh > target) { ch = vh; cw = vh * target; } else { cw = vw; ch = vw / target; }
+    const sx = (vw - cw) / 2, sy = (vh - ch) / 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = 480; canvas.height = 640;
+    canvas.getContext('2d').drawImage(video, sx, sy, cw, ch, 0, 0, 480, 640);
+    bookEditorState.coverData = canvas.toDataURL('image/jpeg', 0.68);
+    updateBookCoverPreview();
+    $('bookCoverRemove').textContent = '已拍封面 · 移除';
+    closeCoverCamera();
+    toast('已拍摄，保存时生效');
+}
+
+// ---------- 药箱数据备份 ----------
+function exportMeds() {
+    const meds = getMeds();
+    if (meds.length === 0) { toast('药箱是空的，没有可导出的数据'); return; }
+    const payload = { app: 'reading-and-health', version: 1, exportedAt: new Date().toISOString(), meds: meds.map(m => ({
+        barcode: m.barcode || '', name: m.name || '', brand: m.brand || '', manufacturer: m.manufacturer || '',
+        image_url: m.imageUrl || '', location: m.location || '', quantity: typeof m.quantity === 'number' ? m.quantity : 1,
+        unit: m.unit || '盒', expiry_date: m.expiryDate || '', note: m.note || ''
+    })) };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '药品数据导出-' + todayString() + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('导出文件已生成');
+}
+$('medImportFile').addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        let parsed;
+        try { parsed = JSON.parse(String(reader.result)); } catch (e) { toast('文件格式不正确'); return; }
+        if (!parsed || !Array.isArray(parsed.meds)) { toast('不是有效的药品导出文件'); return; }
+        const meds = getMeds();
+        const existing = {};
+        meds.forEach(m => { existing[m.barcode ? 'B' + m.barcode : 'N' + (m.name || '') + '|' + (m.expiryDate || '')] = true; });
+        let imported = 0, skipped = 0;
+        parsed.meds.forEach(item => {
+            if (!item || !String(item.name || '').trim()) { skipped += 1; return; }
+            const barcode = String(item.barcode || '').trim();
+            const key = barcode ? 'B' + barcode : 'N' + String(item.name).trim() + '|' + String(item.expiry_date || '');
+            if (existing[key]) { skipped += 1; return; }
+            existing[key] = true;
+            const now = new Date().toISOString();
+            meds.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                name: String(item.name).trim(), barcode: barcode || null,
+                brand: String(item.brand || '').trim(), manufacturer: String(item.manufacturer || '').trim(),
+                imageUrl: String(item.image_url || '').trim(),
+                expiryDate: DATE_RE.test(item.expiry_date) ? item.expiry_date : '',
+                quantity: parseInt(item.quantity, 10) > 0 ? parseInt(item.quantity, 10) : 1,
+                unit: UNITS.indexOf(item.unit) !== -1 || typeof item.unit === 'string' && item.unit !== '' ? String(item.unit || '盒') : '盒',
+                location: String(item.location || '').trim(), note: String(item.note || '').trim(),
+                createdAt: now, updatedAt: now
+            });
+            imported += 1;
+        });
+        if (!setMeds(meds)) return;
+        toast('导入完成：新增 ' + imported + ' 条，跳过 ' + skipped + ' 条');
+        renderMeds(); refreshHomeCounts();
+    };
+    reader.readAsText(file, 'utf8');
+    event.target.value = '';
+});
+
+// ---------- 扫码（书 ISBN / 药条码共用） ----------
+let scanMode = 'drug';
+let scanStream = null;
+let scanTimer = null;
+let scanDetector = null;
+let scanJsqrReady = typeof jsQR === 'function';
+function openScan(mode) {
+    scanMode = mode;
+    if (mode === 'isbn') {
+        $('scanTitle').textContent = '扫码添加书籍';
+        $('scanManualLabel').textContent = '扫不出来？手动输入 ISBN（13 位）';
+        $('manualCode').maxlength = 14;
+        $('manualCode').value = '';
+        $('scanTip').textContent = '对准书背面 ISBN 条形码，自动识别书名作者出版社';
+    } else {
+        $('scanTitle').textContent = '扫码录入药品';
+        $('scanManualLabel').textContent = '扫不出来？手动输入条码号（8-14 位数字）';
+        $('manualCode').maxlength = 14;
+        $('manualCode').value = '';
+        $('scanTip').textContent = '对准药盒条形码，自动带出药品信息';
+    }
+    openSheet('scanSheet', 'scanMask');
+    startCamera();
+}
+function closeScan() { hide('scanSheet'); hide('scanMask'); stopCamera(); }
+async function startCamera() {
+    $('scanTip').textContent = '正在打开摄像头…';
+    try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = $('scanVideo');
+        video.srcObject = scanStream;
+        await video.play();
+        if (scanMode === 'isbn') $('scanTip').textContent = '对准书背面 ISBN 条形码，自动识别书名作者出版社';
+        else $('scanTip').textContent = '对准药盒条形码，自动带出药品信息';
+        if ('BarcodeDetector' in window) {
+            try { scanDetector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'] }); }
+            catch (e) { scanDetector = null; }
+        }
+        if (scanDetector === null && !scanJsqrReady) {
+            $('scanTip').textContent = '当前环境不支持自动识别，请手动输入条码';
+            return;
+        }
+        scanTimer = setInterval(detectFrame, 220);
+    } catch (e) {
+        $('scanTip').textContent = '无法打开摄像头（检查权限），可以手动输入条码';
+    }
+}
+function stopCamera() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+}
+async function detectFrame() {
+    if (!scanStream) return;
+    const video = $('scanVideo');
+    if (!video.videoWidth) return;
+    try {
+        if (scanDetector) {
+            const codes = await scanDetector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) onScanHit(codes[0].rawValue);
+            return;
+        }
+        if (scanJsqrReady) {
+            const canvas = document.createElement('canvas');
+            const w = 420, h = Math.max(1, Math.round(420 * video.videoHeight / video.videoWidth));
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h);
+            const result = jsQR(data.data, w, h, { inversionAttempts: 'dontInvert' });
+            if (result && result.data) onScanHit(result.data);
+        }
+    } catch (e) { /* 下一帧重试 */ }
+}
+function onScanHit(text) {
+    const code = String(text || '').trim();
+    if (!/^[\dXx]{8,14}$/.test(code)) return;
+    stopCamera();
+    closeScan();
+    if (scanMode === 'isbn') onIsbnScanned(code.toUpperCase());
+    else onDrugScanned(code);
+}
+function submitManualCode() {
+    const code = $('manualCode').value.trim();
+    const re = scanMode === 'isbn' ? /^(97[89]\d{10}|\d{9}[\dX])$/i : /^\d{8,14}$/;
+    if (!re.test(code)) {
+        toast(scanMode === 'isbn' ? '请输入正确的 ISBN' : '请输入 8-14 位数字条码');
+        return;
+    }
+    stopCamera();
+    closeScan();
+    if (scanMode === 'isbn') onIsbnScanned(code.toUpperCase());
+    else onDrugScanned(code);
+}
+async function onIsbnScanned(isbn) {
+    const books = getBooks();
+    const existing = books.find(b => String(b.isbn || '').toUpperCase() === isbn);
+    if (existing) {
+        if (confirm('书架上已有《' + existing.title + '》（' + STATUS_MAP[existing.status].text + '）。点「确定」再录一本，点「取消」查看详情。')) {
+            openBookEditor(null, isbn);
+            runIsbnLookup(isbn);
+        } else {
+            openBookDetail(existing.id);
+        }
+        return;
+    }
+    // 先打开编辑界面（ISBN 已填），识别在后台进行，完成后自动回填
+    openBookEditor(null, isbn);
+    runIsbnLookup(isbn);
+}
+async function onDrugScanned(code) {
+    toast('检查药箱…');
+    const meds = getMeds();
+    const existing = meds.find(m => String(m.barcode || '') === code);
+    if (existing) {
+        if (confirm('「' + existing.name + '」已在药箱里。点「确定」去更新它，点「取消」再录一条。')) {
+            openMedEditorById(existing.id);
+        } else {
+            const res = await lookupDrugBarcode(code);
+            openMedEditor(null, res.found ? res.drug : null, code);
+        }
+        return;
+    }
+    toast('查询药品库…');
+    const res = await lookupDrugBarcode(code);
+    if (res.found) { openMedEditor(null, res.drug, code); return; }
+    toast(res.reason === 'not-found' ? '条码库未收录，请手动填写' : '条码库暂不可用，请手动填写');
+    openMedEditor(null, null, code);
+}
+
+// ---------- 搜索输入 ----------
+$('bookSearch').addEventListener('input', e => { bookSearchKey = e.target.value; renderShelf(); });
+$('medSearch').addEventListener('input', e => { medSearchKey = e.target.value; renderMeds(); });
+
+// ---------- 安卓返回键桥：WebView 壳调用；'true' 表示已回到上一层级，'false' 表示可退出 ----------
+window.appHandleBack = function() {
+    const open = id => { const el = document.getElementById(id); return el !== null && !el.classList.contains('hide'); };
+    if (open('camSheet')) { closeCoverCamera(); return 'true'; }
+    if (open('scanSheet')) { closeScan(); return 'true'; }
+    if (open('bookDetailSheet')) { closeBookDetail(); return 'true'; }
+    if (open('bookEditorSheet')) { closeBookEditor(); return 'true'; }
+    if (open('medEditorSheet')) { closeMedEditor(); return 'true'; }
+    if (space === 'book' || space === 'med') { openSpace('home'); return 'true'; }
+    return 'false';
+};
+
+// ---------- 启动 ----------
+const HOME_ICONS = { book: '__BOOK_ICON_DATA__', med: '__MED_ICON_DATA__' };
+function boot() {
+    space = 'home';
+    document.body.setAttribute('data-space', 'home');
+    $('homeBookIcon').src = HOME_ICONS.book;
+    $('homeMedIcon').src = HOME_ICONS.med;
+    show('homeView');
+    refreshHomeCounts();
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+page { background: #faf7f2; }
+.picker-value { color: #1f2329; }
+.hide-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 600px;
+  height: 800px;
+}

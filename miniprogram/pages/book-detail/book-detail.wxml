@@ -1,0 +1,61 @@
+<view class="page-wrap">
+  <view class="card">
+    <view style="display: flex; justify-content: space-between; align-items: center;">
+      <view style="font-size: 34rpx; font-weight: 700;">书籍详情</view>
+      <text class="link-btn" bindtap="closeTap">关闭</text>
+    </view>
+
+    <view class="detail-head" style="margin-top: 24rpx;">
+      <image class="detail-cover" wx:if="{{cover}}" src="{{cover}}" mode="aspectFill" binderror="onCoverError" />
+      <view class="detail-info">
+        <view class="detail-name">{{name}}</view>
+        <view class="detail-author">{{authorLine}}</view>
+        <view class="detail-badges">
+          <text class="badge badge-brown">{{statusText}}</text>
+          <text class="badge badge-blue" wx:if="{{category}}">{{category}}</text>
+          <text class="badge badge-gray" wx:if="{{location}}">📍{{location}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="status-row">
+      <view class="status-opt {{statusKey === 'unread' ? 'active' : ''}}" data-v="unread" bindtap="setStatus">未读</view>
+      <view class="status-opt {{statusKey === 'reading' ? 'active' : ''}}" data-v="reading" bindtap="setStatus">在读</view>
+      <view class="status-opt {{statusKey === 'read' ? 'active' : ''}}" data-v="read" bindtap="setStatus">已读</view>
+    </view>
+
+    <view class="field">
+      <view class="label">存放位置</view>
+      <view class="chips" style="margin-bottom: 0;">
+        <view class="chip brown {{item.v === location ? 'active' : ''}}" wx:for="{{locChips}}" wx:key="v" data-v="{{item.v}}" bindtap="setLocation">{{item.t}}</view>
+        <view class="chip brown" wx:if="{{showAddLoc}}" bindtap="addLocChip">＋新增位置</view>
+      </view>
+    </view>
+
+    <view class="field-rows">
+      <view class="field-row" wx:for="{{rows}}" wx:key="k">
+        <text class="fr-label">{{item.k}}</text>
+        <text class="fr-value">{{item.v}}</text>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="label">在线阅读 / 购买</view>
+      <view class="card" style="padding: 4rpx 28rpx;">
+        <view class="link-line">
+          <text>微信读书（复制搜索链接）</text>
+          <text class="link-btn" data-url="{{wereadUrl}}" bindtap="copyLink">复制</text>
+        </view>
+        <view class="link-line">
+          <text>京东（复制搜索链接）</text>
+          <text class="link-btn" data-url="{{jdUrl}}" bindtap="copyLink">复制</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="row2" style="margin-top: 28rpx;">
+      <view class="btn ghost" bindtap="editTap">编辑</view>
+      <view class="btn danger" bindtap="deleteTap">删除</view>
+    </view>
+  </view>
+</view>

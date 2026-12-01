@@ -1,0 +1,32 @@
+.cam-page { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #111; }
+.cam { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
+/* 中央 3:4 取景框：白色边框 + box-shadow 外围压暗，框内即成片范围 */
+.frame-layer { position: absolute; left: 0; right: 0; top: 60rpx; bottom: 320rpx; display: flex; align-items: center; justify-content: center; }
+.frame-box {
+  width: 640rpx;
+  height: 853rpx;
+  border: 4rpx solid rgba(255, 255, 255, .92);
+  border-radius: 16rpx;
+  box-shadow: 0 0 0 9999rpx rgba(0, 0, 0, .55);
+}
+.cam-tip {
+  position: absolute; left: 0; right: 0; bottom: 250rpx;
+  text-align: center; color: #fff; font-size: 26rpx; text-shadow: 0 2rpx 8rpx rgba(0,0,0,.8);
+}
+.shoot-btn {
+  position: absolute; left: 60rpx; right: 60rpx; bottom: 120rpx;
+  padding: 26rpx 0; background: #8a6236; color: #fff; font-size: 32rpx; font-weight: 600;
+  border-radius: 999rpx; text-align: center;
+}
+.shoot-btn.disabled { opacity: .5; }
+.album-link {
+  position: absolute; left: 0; right: 0; bottom: 56rpx;
+  text-align: center; color: rgba(255,255,255,.75); font-size: 24rpx;
+}
+.hide-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 600px;
+  height: 800px;
+}
