@@ -34,7 +34,7 @@
 |------|------|
 | 微信小程序 | 微信扫描下方体验二维码（体验版，**有效期至 2026-12-08**）。小程序端名称为「唯读书与身体不可辜负」——因微信小程序名称审核未通过"健康"一词，仅小程序端使用此名 |
 | 网页版 | 打开 <https://workbuddy.link/p/PQJidsRjii1vbIUVCTELKg>（单文件应用，手机、电脑浏览器均可） |
-| 安卓 APP | 下载 [dist/reading-and-health-v1.10.apk](dist/reading-and-health-v1.10.apk)（versionCode 11），允许安装未知来源应用即可；同签名覆盖安装数据保留 |
+| 安卓 APP | 从 [Releases](https://github.com/Monkey-D-Young/reading-and-health/releases) 下载 [reading-and-health-v1.10.apk](https://github.com/Monkey-D-Young/reading-and-health/releases/download/v1.10/reading-and-health-v1.10.apk)（versionCode 11），允许安装未知来源应用即可；同签名覆盖安装数据保留 |
 
 <p align="center">
   <img src="assets/qr-miniprogram-trial.png" width="240" alt="微信小程序体验二维码（有效期至 2026-12-08）">
